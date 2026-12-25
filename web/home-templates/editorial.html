@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>首页</title>
+<link rel="stylesheet" href="/assets/site.css">
+<!--
+  Editorial 首页模板
+  改编自 nikkigriffz/free-website-template (MIT License, Copyright (c) 2026 Nikki Griffz)
+  https://github.com/nikkigriffz/free-website-template
+  在原始两栏杂志排版基础上加入照片、欢迎语与社交联系方式占位符，并按本项目模板规范重写。
+-->
+<style>
+  :root{ --paper:#f5f6f2; --ink:#14213d; --muted:#5c6470; --dots:#a9afb8; --accent:#2447d6; }
+  @media (prefers-color-scheme: dark){
+    :root{ --paper:#12151b; --ink:#ecede8; --muted:#9aa1ad; --dots:#4a5160; --accent:#8ca4ff; }
+  }
+  html{ color-scheme:light dark; }
+  body{ margin:0; background:var(--paper); color:var(--ink); font-family:system-ui,-apple-system,"Segoe UI",Roboto,"PingFang SC","Microsoft YaHei",sans-serif; font-size:17px; line-height:1.55; -webkit-font-smoothing:antialiased; }
+  .ed-pg{ max-width:1180px; margin:0 auto; padding:clamp(2.5rem,8vh,6rem) clamp(1.25rem,5vw,4rem) 4rem; }
+  @media (min-width:860px){
+    .ed-pg{ display:grid; grid-template-columns:minmax(16rem,2fr) 3fr; gap:0 clamp(2.5rem,7vw,7rem); align-items:start; }
+    .ed-mast{ position:sticky; top:3rem; }
+  }
+  .ed-mast h1{ margin:0 0 .28em; font-size:clamp(2.6rem,7.5vw,5rem); font-weight:700; line-height:.98; letter-spacing:-.03em; overflow-wrap:anywhere; }
+  .ed-photo{ width:156px; height:156px; margin:0 0 1.4rem; border-radius:18px; overflow:hidden; border:1px solid color-mix(in srgb,var(--ink) 18%,transparent); background:color-mix(in srgb,var(--ink) 8%,var(--paper)); box-shadow:0 18px 34px -24px rgba(20,33,61,.5); }
+  .ed-photo img{ width:100%; height:100%; object-fit:cover; display:block; }
+  .ed-lede{ margin:.9rem 0 0; font-size:clamp(1.15rem,2vw,1.45rem); line-height:1.45; color:var(--ink); max-width:26ch; }
+  .ed-tag{ margin:1.25rem 0 0; color:var(--muted); font-size:.95rem; letter-spacing:.06em; }
+  .ed-right{ padding-top:.5rem; }
+  .ed-right h2{ font-size:1rem; font-weight:700; margin:0 0 .9rem; display:flex; align-items:center; gap:.7rem; color:var(--ink); }
+  .ed-right h2::after{ content:""; flex:1; height:1px; background:var(--dots); opacity:.6; }
+  .home-social{ display:flex; flex-direction:column; margin:0; }
+  .hs-link{ display:flex; align-items:baseline; gap:.7rem; padding:.85rem 0; color:var(--ink); text-decoration:none; font-size:1.02rem; border-bottom:1px dashed var(--dots); transition:color .15s ease; }
+  .hs-link svg{ width:17px; height:17px; flex:none; color:var(--accent); transform:translateY(2px); }
+  .hs-link span{ flex:1; }
+  a.hs-link:hover{ color:var(--accent); }
+  .hs-link::after{ content:"→"; color:var(--muted); font-size:.95rem; }
+  span.hs-link::after{ content:""; }
+  .hs-empty{ color:var(--muted); font-size:.95rem; }
+  .ed-foot{ margin-top:clamp(2.5rem,7vh,4.5rem); color:var(--muted); font-size:.875rem; grid-column:1 / -1; }
+  @media (max-width:640px){
+    .ed-photo{ width:120px; height:120px; border-radius:14px; }
+    .ed-mast h1{ font-size:clamp(2.2rem,12vw,3.2rem); }
+  }
+  @media print{ .side-nav{ display:none !important; } body{ background:#fff; color:#123253; } }
+</style>
+</head>
+<body>
+<nav class="side-nav" aria-label="站点导航"></nav>
+<main class="pg ed-pg">
+  <header class="ed-mast">
+    <div class="ed-photo"><img src="{{photo_url}}" alt="{{owner}}"></div>
+    <h1>{{owner}}</h1>
+    <p class="ed-lede">{{welcome}}</p>
+    <p class="ed-tag">{{tagline}}</p>
+  </header>
+  <section class="ed-right">
+    <h2>联系方式</h2>
+    <div class="home-social">{{social}}</div>
+  </section>
+  <div class="ed-foot">{{owner}} · 欢迎页</div>
+</main>
+</body>
+</html>
