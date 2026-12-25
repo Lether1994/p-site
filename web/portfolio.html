@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="version" content="0.9.1">
+<title>作品集 · 张三</title>
+<link rel="stylesheet" href="/assets/site.css">
+<style>
+  .tpl-note{
+    margin:0 0 18px; padding:10px 14px; border-radius:10px;
+    background:#fff8e6; border:1px solid #f5dca0; color:#7a5a14; font-size:12.5px; line-height:1.7;
+  }
+  .pg-head{ display:flex; align-items:flex-end; gap:12px; margin-bottom:16px; }
+  .pg-head h1{ margin:0; font-size:24px; }
+  .pg-head .sub{ color:var(--muted); font-size:11.5px; letter-spacing:.14em; margin-top:6px; }
+  .pg-head .badge{
+    margin-left:auto; font-size:11px; color:#18457a; background:var(--blue-soft);
+    border:1px solid #cfe0f3; border-radius:999px; padding:3px 10px; white-space:nowrap;
+  }
+  .pf-intro{ margin:0 0 14px; font-size:13px; color:#33465a; line-height:1.8; }
+  .chips{ display:flex; flex-wrap:wrap; gap:8px; margin-bottom:16px; }
+  .chip{ font-size:12px; padding:5px 12px; border-radius:999px; border:1px solid var(--line); background:#fff; color:#3d566e; cursor:pointer; }
+  .chip.on{ background:var(--navy); color:#fff; border-color:var(--navy); }
+  .grid{ display:grid; grid-template-columns:repeat(auto-fill,minmax(270px,1fr)); gap:16px; }
+  .case{
+    background:#fff; border:1px solid var(--line); border-radius:14px; overflow:hidden;
+    box-shadow:0 1px 2px rgba(18,50,83,.04); display:flex; flex-direction:column;
+  }
+  .pf-media{ display:block; width:100%; height:190px; object-fit:cover; background:#0f1b2d; border:0; cursor:zoom-in; }
+  .pf-media.pf-contain{ object-fit:contain; }
+  .pf-file{ height:190px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px; background:#eef3f9; color:#18457a; padding:12px; text-align:center; border:0; width:100%; cursor:zoom-in; }
+  button.pf-file{ font:inherit; }
+  button.pf-video{ background:#0f1b2d; color:#dbe7f5; }
+  button.pf-video .pf-ext{ background:#1f5f9e; }
+  button.pf-video .pf-fname{ color:#b9cde2; }
+  .pf-file .pf-ext{ display:inline-block; padding:10px 18px; border-radius:12px; background:#18457a; color:#fff; font-weight:700; font-size:15px; letter-spacing:.06em; }
+  .pf-file .pf-fname{ font-size:12px; color:#33465a; max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  /* 文档类默认封面（无封面 / 无法生成时） */
+  .pf-cover-def{ position:relative; width:100%; height:190px; border:0; padding:15px 16px 13px; cursor:zoom-in; color:#fff; display:flex; flex-direction:column; justify-content:space-between; align-items:flex-start; text-align:left; overflow:hidden; font-family:inherit; }
+  .pf-cover-def::before{ content:''; position:absolute; right:18px; top:16px; width:58px; height:42px; border:2px solid rgba(255,255,255,.5); border-radius:7px; box-shadow:-9px 9px 0 -2px rgba(255,255,255,.18); }
+  .pf-cover-def::after{ content:''; position:absolute; right:-38px; bottom:-52px; width:170px; height:170px; border-radius:50%; background:rgba(255,255,255,.10); }
+  .pf-cover-def.pf-cover-ppt{ background:linear-gradient(135deg,#0d2b4e 0%,#1b5a99 100%); }
+  .pf-cover-def.pf-cover-doc{ background:linear-gradient(135deg,#163453 0%,#2f5d8a 100%); }
+  .pf-cover-def.pf-cover-sheet{ background:linear-gradient(135deg,#0f3b2f 0%,#1f7a5c 100%); }
+  .pf-cover-def .pf-cd-top{ position:relative; z-index:1; display:flex; align-items:center; gap:8px; }
+  .pf-cover-def .pf-cd-badge{ display:inline-block; padding:3px 9px; border-radius:6px; background:rgba(255,255,255,.16); border:1px solid rgba(255,255,255,.34); color:#fff; font-size:11px; font-weight:700; letter-spacing:.08em; }
+  .pf-cover-def .pf-cd-kind{ font-size:12px; color:rgba(255,255,255,.85); }
+  .pf-cover-def .pf-cd-name{ position:relative; z-index:1; font-size:13.5px; font-weight:700; line-height:1.45; color:#fff; max-width:80%; word-break:break-all; }
+  .pf-body{ padding:14px 16px 14px; display:flex; flex-direction:column; gap:8px; flex:1; }
+  .case h3{ margin:0; font-size:14.5px; }
+  .pf-meta{ font-size:11.5px; color:var(--muted); }
+  .pf-desc{ font-size:12.5px; color:#33465a; line-height:1.75; margin:0; }
+  .case .tags{ display:flex; gap:6px; flex-wrap:wrap; }
+  .tag{ font-size:10.5px; padding:2px 8px; border-radius:999px; background:var(--blue-soft); color:#18457a; }
+  .pf-actions{ margin-top:auto; padding-top:10px; display:flex; gap:8px; }
+  .pf-actions a, .pf-actions button{ font:inherit; font-size:12px; color:#18457a; text-decoration:none; border:1px solid #cfe0f3; border-radius:8px; padding:5px 10px; background:#f7fbff; cursor:pointer; }
+  .pf-actions a:hover, .pf-actions button:hover{ background:#eaf4ff; }
+  .pf-modal[hidden]{ display:none; }
+  .pf-more[hidden]{ display:none; }
+  .pf-modal{ position:fixed; inset:0; z-index:200; display:flex; align-items:center; justify-content:center; padding:20px; }
+  .pf-backdrop{ position:absolute; inset:0; background:rgba(10,20,35,.62); }
+  .pf-dialog{ position:relative; background:#fff; border-radius:14px; box-shadow:0 18px 60px rgba(8,20,40,.32); width:min(980px,96vw); max-height:92vh; display:flex; flex-direction:column; overflow:hidden; }
+  .pf-modal-head{ display:flex; align-items:flex-start; gap:12px; padding:14px 16px 10px; border-bottom:1px solid var(--line); }
+  .pf-modal-head h3{ margin:0; font-size:15px; }
+  .pf-modal-head .pf-meta{ margin-top:4px; }
+  .pf-modal-close{ margin-left:auto; flex:none; width:32px; height:32px; border-radius:8px; border:1px solid var(--line); background:#fff; color:#33465a; font-size:18px; line-height:1; cursor:pointer; }
+  .pf-modal-close:hover{ background:#f2f6fb; }
+  .pf-modal-body{ flex:1; min-height:0; display:flex; align-items:center; justify-content:center; background:#0f1b2d; overflow:auto; }
+  .pf-modal-body img{ max-width:100%; max-height:74vh; display:block; }
+  .pf-modal-body video{ max-width:100%; max-height:74vh; background:#000; }
+  .pf-modal-body iframe{ width:100%; height:74vh; border:0; background:#fff; }
+  .pf-modal-info{ background:#fff; padding:26px 20px; text-align:center; color:#33465a; display:flex; flex-direction:column; align-items:center; gap:10px; }
+  .pf-modal-info .pf-ext{ display:inline-block; padding:12px 22px; border-radius:12px; background:#18457a; color:#fff; font-weight:700; font-size:16px; letter-spacing:.06em; }
+  .pf-modal-info .pf-fname{ font-size:13px; max-width:100%; word-break:break-all; }
+  .pf-modal-info .pf-note{ font-size:12px; color:var(--muted); }
+  /* 文档在线预览（@silurus/ooxml：Canvas 只读渲染） */
+  .pf-office{ width:100%; height:74vh; display:flex; flex-direction:column; background:#eef1f4; }
+  .pf-office-stage{ position:relative; flex:1; min-height:0; overflow:hidden; }
+  .pf-office-tip{ position:absolute; inset:0; z-index:2; display:flex; align-items:center; justify-content:center; padding:20px; text-align:center; color:#33465a; font-size:13px; background:#eef1f4; }
+  /* 服务端缓存页图预览（秒开，不走 WASM 渲染） */
+  .pf-pages{ width:100%; height:74vh; overflow:auto; background:#eef1f4; padding:16px 12px; box-sizing:border-box; display:flex; flex-direction:column; align-items:center; gap:14px; }
+  .pf-pages img{ display:block; width:100%; max-width:860px; height:auto; background:#fff; border-radius:4px; box-shadow:0 10px 30px -18px rgba(9,24,42,.35); }
+  .pf-pdf{ width:100%; height:74vh; overflow:auto; background:#e9eef5; padding:20px 12px; box-sizing:border-box; display:flex; flex-direction:column; align-items:center; gap:16px; }
+  .pf-pdf canvas{ display:block; width:100%; max-width:860px; height:auto; background:#fff; border-radius:4px; box-shadow:0 10px 30px -18px rgba(9,24,42,.35); }
+  .pf-modal-foot{ display:flex; gap:8px; padding:10px 16px; border-top:1px solid var(--line); background:#fbfdff; }
+  .pf-modal-foot a, .pf-modal-foot button{ font:inherit; font-size:12px; color:#18457a; text-decoration:none; border:1px solid #cfe0f3; border-radius:8px; padding:6px 12px; background:#f7fbff; cursor:pointer; }
+  .pf-modal-foot a:hover, .pf-modal-foot button:hover{ background:#eaf4ff; }
+  .pf-modal-foot .spacer{ flex:1; }
+  .empty{ padding:28px 16px; text-align:center; color:var(--muted); font-size:13px; border:1px dashed var(--line); border-radius:14px; background:#fff; }
+  .pf-more{ position:relative; display:flex; align-items:center; gap:14px; width:100%; margin-top:18px; padding:16px 20px; border:1px solid #d5e4f4; border-radius:16px; background:linear-gradient(135deg,#ffffff 0%,#f4f9ff 60%,#eaf4ff 100%); box-shadow:0 10px 30px -22px rgba(18,69,122,.5); color:var(--navy); text-align:left; font-family:inherit; cursor:pointer; transition:transform .16s ease, box-shadow .16s ease, border-color .16s ease, background .16s ease; }
+  .pf-more-icon{ flex:none; width:42px; height:42px; border-radius:12px; display:flex; align-items:center; justify-content:center; background:linear-gradient(145deg,#1b4a7f,#123253); color:#fff; box-shadow:0 8px 16px -10px rgba(18,50,83,.7); }
+  .pf-more-icon svg{ width:20px; height:20px; display:block; }
+  .pf-more-text{ flex:1; min-width:0; display:flex; flex-direction:column; gap:2px; }
+  .pf-more-text b{ font-size:15px; font-weight:700; color:#123253; letter-spacing:.2px; }
+  .pf-more-text small{ font-size:12px; color:#63778c; }
+  .pf-more-arrow{ flex:none; width:34px; height:34px; border-radius:999px; display:flex; align-items:center; justify-content:center; background:#fff; border:1px solid #cfe0f3; color:#18457a; font-size:15px; transition:transform .16s ease, background .16s ease; }
+  @media (max-width:520px){ .pf-more{ padding:14px 16px; gap:12px; } .pf-more-icon{ width:38px; height:38px; } .pf-more-text small{ display:none; } }
+  .pf-links-list{ display:block; }
+  .pf-link-item{ display:flex; align-items:center; gap:12px; padding:12px 14px; border:1px solid var(--line); border-radius:10px; margin-bottom:10px; text-decoration:none; color:#1c2f44; background:#fff; }
+  .pf-link-item:last-child{ margin-bottom:0; }
+  .pf-link-item:hover{ border-color:#9dbde0; background:#f7fbff; }
+  .pf-link-item .info{ flex:1; min-width:0; }
+  .pf-link-item b{ font-size:14px; color:#18457a; display:block; }
+  .pf-link-item span{ font-size:12px; color:var(--muted); line-height:1.6; display:block; margin-top:2px; }
+  .pf-link-item .go{ font-size:15px; color:#18457a; flex:none; }
+  .pf-links-empty{ padding:22px 10px; text-align:center; color:var(--muted); font-size:13px; }
+  .pf-more:hover{ transform:translateY(-2px); border-color:#a8c6e6; box-shadow:0 16px 36px -22px rgba(18,69,122,.55); background:linear-gradient(135deg,#ffffff 0%,#f0f7ff 60%,#e3f0ff 100%); }
+  .pf-more:hover .pf-more-arrow{ transform:translateX(3px); background:#eaf4ff; }
+  .pf-more:active{ transform:translateY(0); }
+</style>
+</head>
+<body>
+<nav class="side-nav" aria-label="站点导航"></nav>
+<main class="pg">
+  <div class="tpl-note" id="pfNote">
+    还没有作品 — 上面是内置占位卡。登录后台「模块管理 → 作品集」上传文档、视频、PPT、图片等作品后会替换本页；也可以把作品集页面放到数据卷 <code>data/content/portfolio.html</code> 覆盖本页。
+  </div>
+  <div class="pg-head">
+    <div><h1>作品集</h1><div class="sub" id="pfSub">PORTFOLIO · 模板示例</div></div>
+    <span class="badge" id="pfBadge">模板示例</span>
+  </div>
+  <p class="pf-intro" id="pfIntro" hidden></p>
+  <div class="chips" id="pfChips">
+    <span class="chip on">全部</span>
+    <span class="chip">PDF</span>
+    <span class="chip">演示文稿</span>
+    <span class="chip">视频</span>
+  </div>
+  <div class="grid" id="pfGrid">
+    <article class="case">
+      <div class="pf-file"><span class="pf-ext">PDF</span><span class="pf-fname">示例作品.pdf</span></div>
+      <div class="pf-body">
+        <h3>示例作品一 · 项目复盘文档</h3>
+        <div class="pf-meta">PDF · 1.2 MB · 示例文件名.pdf</div>
+        <p class="pf-desc">上传一份文档即可展示在这里（示例说明文字）。</p>
+        <div class="tags"><span class="tag">示例标签</span></div>
+      </div>
+    </article>
+  </div>
+  <button type="button" class="pf-more" id="pfMore" hidden><span class="pf-more-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1.2 1.2"/><path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1.2-1.2"/></svg></span><span class="pf-more-text"><b>更多作品</b><small>查看其他平台发布的作品与项目站点</small></span><span class="pf-more-arrow">→</span></button>
+  <div class="empty" id="pfEmpty" hidden>暂无作品：请在后台「模块管理 → 作品集」上传文档、视频、PPT 或图片。</div>
+</main>
+<div class="pf-modal" id="pfModal" hidden role="dialog" aria-modal="true" aria-labelledby="pfModalTitle">
+  <div class="pf-backdrop" id="pfBackdrop"></div>
+  <div class="pf-dialog">
+    <div class="pf-modal-head">
+      <div><h3 id="pfModalTitle"></h3><div class="pf-meta" id="pfModalMeta"></div></div>
+      <button type="button" class="pf-modal-close" id="pfModalClose" aria-label="关闭">×</button>
+    </div>
+    <div class="pf-modal-body" id="pfModalBody"></div>
+    <div class="pf-modal-foot">
+      <a id="pfModalDownload" href="#" download>下载文件</a>
+      <span class="spacer"></span>
+      <button type="button" id="pfModalClose2">关闭</button>
+    </div>
+  </div>
+</div>
+<div class="pf-modal" id="pfLinksModal" hidden role="dialog" aria-modal="true" aria-labelledby="pfLinksTitle">
+  <div class="pf-backdrop" id="pfLinksBackdrop"></div>
+  <div class="pf-dialog" style="width:min(560px,96vw)">
+    <div class="pf-modal-head">
+      <div><h3 id="pfLinksTitle">更多作品</h3><div class="pf-meta" id="pfLinksSub"></div></div>
+      <button type="button" class="pf-modal-close" id="pfLinksClose" aria-label="关闭">×</button>
+    </div>
+    <div class="pf-modal-body" style="background:#fff;padding:14px 16px;display:block;align-items:stretch">
+      <div class="pf-links-list" id="pfLinksBody"></div>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  var data = window.PORTFOLIO_DATA;
+  if(!data || typeof data !== 'object') return;   // 未保存过 → 保留内置模板示例
+
+  var items = Array.isArray(data.items) ? data.items : [];
+  var note = document.getElementById('pfNote');
+  var sub = document.getElementById('pfSub');
+  var badge = document.getElementById('pfBadge');
+  var intro = document.getElementById('pfIntro');
+  var chips = document.getElementById('pfChips');
+  var grid = document.getElementById('pfGrid');
+  var empty = document.getElementById('pfEmpty');
+  var moreEl = document.getElementById('pfMore');
+  var linksModal = document.getElementById('pfLinksModal');
+  var linksBody = document.getElementById('pfLinksBody');
+  var extLinks = (Array.isArray(data.links) ? data.links : []).filter(function(l){
+    return l && l.enabled === true && /^https?:\/\//i.test(l.url || '');
+  });
+
+  if(note) note.hidden = true;
+  if(sub) sub.textContent = 'PORTFOLIO';
+  if(badge) badge.textContent = '共 ' + items.length + ' 项';
+  if(intro && data.intro){ intro.textContent = data.intro; intro.hidden = false; }
+  if(moreEl && extLinks.length){
+    moreEl.hidden = false;
+    moreEl.addEventListener('click', function(){
+      var subEl = document.getElementById('pfLinksSub');
+      if(subEl) subEl.textContent = '共 ' + extLinks.length + ' 个链接';
+      linksBody.innerHTML = extLinks.map(function(l){
+        var u = String(l.url || '');
+        var isExt = /^https?:\/\//i.test(u);
+        return '<a class="pf-link-item" href="' + esc(u) + '"' + (isExt ? ' target="_blank" rel="noopener"' : '') + '>' +
+          '<span class="info"><b>' + esc(l.name || '更多作品') + '</b>' +
+          (l.desc ? '<span>' + esc(l.desc) + '</span>' : '') + '</span>' +
+          '<span class="go">' + (isExt ? '↗' : '→') + '</span></a>';
+      }).join('');
+      linksModal.hidden = false;
+      document.body.style.overflow = 'hidden';
+    });
+  }
+  function closeLinks(){
+    if(!linksModal || linksModal.hidden) return;
+    linksBody.innerHTML = '';
+    linksModal.hidden = true;
+    document.body.style.overflow = '';
+  }
+  if(linksModal){
+    document.getElementById('pfLinksClose').addEventListener('click', closeLinks);
+    document.getElementById('pfLinksBackdrop').addEventListener('click', closeLinks);
+  }
+
+  function esc(s){
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){
+      return ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' })[c];
+    });
+  }
+  function fmtSize(n){
+    n = Number(n) || 0;
+    if(n >= 1048576) return (n / 1048576).toFixed(n >= 10485760 ? 0 : 1) + ' MB';
+    if(n >= 1024) return Math.round(n / 1024) + ' KB';
+    return n + ' B';
+  }
+  function extOf(name){
+    var m = /\.([A-Za-z0-9]+)$/.exec(name || '');
+    return m ? m[1].toUpperCase() : '';
+  }
+
+  // 筛选按作品类型（图片/视频/PDF/Word/PPT/表格），不再使用自定义标签
+  var kinds = [];
+  items.forEach(function(it){
+    var k = it.kind || '';
+    if(!k) return;
+    var exists = false;
+    for(var i = 0; i < kinds.length; i++){ if(kinds[i].key === k){ exists = true; break; } }
+    if(!exists) kinds.push({ key: k, label: kindFilterLabel(it) });
+  });
+  var active = '__all__';
+  function kindFilterLabel(it){
+    if(it.kindName) return it.kindName;
+    return ({ image:'图片', video:'视频', pdf:'PDF', doc:'Word', sheet:'表格', ppt:'PPT' })[it.kind] || (it.kind || '其他');
+  }
+  function renderChips(){
+    var all = [{ key: '__all__', label: '全部' }].concat(kinds);
+    chips.innerHTML = all.map(function(k){
+      return '<button type="button" class="chip' + (k.key === active ? ' on' : '') + '" data-kind="' + esc(k.key) + '">' + esc(k.label) + '</button>';
+    }).join('');
+  }
+
+  function kindLabel(it){
+    var label = (it.kindName || it.kind || 'FILE').toUpperCase();
+    if(it.kind === 'doc') label = 'DOC';
+    if(it.kind === 'ppt') label = 'PPT';
+    if(it.kind === 'sheet') label = 'XLS';
+    return label;
+  }
+  function docKindName(it){
+    if(it.kind === 'ppt') return '演示文稿';
+    if(it.kind === 'doc') return 'Word 文档';
+    if(it.kind === 'sheet') return '电子表格';
+    return it.kindName || '';
+  }
+  function defaultCoverInner(it){
+    return '<span class="pf-cd-top"><span class="pf-cd-badge">' + esc(kindLabel(it)) + '</span><span class="pf-cd-kind">' + esc(docKindName(it)) + '</span></span>' +
+      '<span class="pf-cd-name">' + esc(it.fileName || it.title || '') + '</span>';
+  }
+  function defaultCoverHTML(it, idx){
+    return '<button type="button" class="pf-cover-def pf-cover-' + esc(it.kind || 'doc') + '" data-pf-preview="' + idx + '">' + defaultCoverInner(it) + '</button>';
+  }
+  function isDocCoverKind(it){
+    return it.kind === 'doc' || it.kind === 'ppt' || it.kind === 'sheet';
+  }
+  function mediaHTML(it, idx){
+    var url = esc(it.url || '');
+    var cover = esc(it.cover || '');
+    var title = esc(it.title || '');
+    if(cover){
+      return '<img class="pf-media' + (isDocCoverKind(it) ? ' pf-contain' : '') + '" src="' + cover + '" loading="lazy" alt="' + title + '" data-pf-preview="' + idx + '">';
+    }
+    if(it.kind === 'image'){
+      return '<img class="pf-media" src="' + url + '" loading="lazy" alt="' + title + '" data-pf-preview="' + idx + '">';
+    }
+    if(it.kind === 'video'){
+      return '<button type="button" class="pf-file pf-video" data-pf-preview="' + idx + '"><span class="pf-ext">▶ 视频</span><span class="pf-fname">' + esc(it.fileName || '') + '</span></button>';
+    }
+    if(isDocCoverKind(it)){
+      return defaultCoverHTML(it, idx);
+    }
+    return '<button type="button" class="pf-file" data-pf-preview="' + idx + '"><span class="pf-ext">' + esc(kindLabel(it)) + '</span><span class="pf-fname">' + esc(it.fileName || '') + '</span></button>';
+  }
+
+  function cardHTML(it, idx){
+    var desc = it.desc ? '<p class="pf-desc">' + esc(it.desc) + '</p>' : '';
+    var metaBits = [it.kindName || it.kind || '', fmtSize(it.size), it.fileName || ''].filter(Boolean).map(esc).join(' · ');
+    return '<article class="case">' + mediaHTML(it, idx) +
+      '<div class="pf-body"><h3>' + esc(it.title || '') + '</h3>' +
+      '<div class="pf-meta">' + metaBits + '</div>' + desc +
+      (it.url ? '<div class="pf-actions"><button type="button" data-pf-preview="' + idx + '">预览</button><a href="' + esc(dlURL(it.url)) + '" download>下载</a></div>' : '') +
+      '</div></article>';
+  }
+
+  function dlURL(u){
+    u = u || '';
+    return u.indexOf('?') === -1 ? u + '?dl=1' : u + '&dl=1';
+  }
+
+  // 弹窗预览（同页模态框，不新开页面）
+  var modal = document.getElementById('pfModal');
+  var mBody = document.getElementById('pfModalBody');
+  var mTitle = document.getElementById('pfModalTitle');
+  var mMeta = document.getElementById('pfModalMeta');
+  var mDl = document.getElementById('pfModalDownload');
+  var lastFocus = null;
+  var visible = [];   // 当前筛选下显示的条目（保证 data-pf-preview 下标与之一致）
+
+  // Office 在线预览：docx/pptx/xlsx 走 @silurus/ooxml（Canvas 只读渲染；旧版 .doc/.xls/.ppt 仍提示下载）
+  var officeCleanup = null;
+  var officeSeq = 0;
+  function officeExt(it){
+    var m = /\.([A-Za-z0-9]+)$/.exec(it.fileName || '');
+    return m ? m[1].toLowerCase() : '';
+  }
+  function canPreviewOffice(it){
+    var e = officeExt(it);
+    return (it.kind === 'doc' && e === 'docx') || (it.kind === 'sheet' && (e === 'xlsx' || e === 'xlsm')) || (it.kind === 'ppt' && e === 'pptx');
+  }
+  function officeModuleName(it){
+    return it.kind === 'doc' ? 'docx' : (it.kind === 'sheet' ? 'xlsx' : 'pptx');
+  }
+  function officeInfoHTML(it){
+    var cover = esc(it.cover || '');
+    var coverHTML = cover
+      ? '<img src="' + cover + '" alt="" style="max-width:100%;max-height:46vh;border-radius:10px;display:block">'
+      : (isDocCoverKind(it)
+          ? '<div class="pf-cover-def pf-cover-' + esc(it.kind) + '" style="width:min(440px,78vw);height:248px;cursor:default;border-radius:12px">' + defaultCoverInner(it) + '</div>'
+          : '<span class="pf-ext">' + esc(kindLabel(it)) + '</span>');
+    return '<div class="pf-modal-info">' + coverHTML +
+      '<span class="pf-fname">' + esc(it.fileName || '') + '</span><span class="pf-note">该格式浏览器无法在线渲染，请下载后查看。</span></div>';
+  }
+  // 会话级缓存：同一作品重复打开时复用已解析的文档引擎（LRU 3），跳过重新下载/解析/排版
+  var officeDocs = {};
+  var officeDocOrder = [];
+  function officeDocKey(it){ return it.kind + '|' + it.url + '|' + (it.size || 0); }
+  function officeEvictDocs(){
+    while(officeDocOrder.length > 3){
+      var k = officeDocOrder.shift();
+      var e = officeDocs[k];
+      if(e && e.doc){ try { e.doc.destroy(); } catch(err){} }
+      delete officeDocs[k];
+    }
+  }
+  function officeLoadDoc(it){
+    return import('/assets/vendor/ooxml/dist/' + officeModuleName(it) + '.mjs').then(function(mod){
+      return new Promise(function(resolve, reject){
+        function ok(doc, waitLayout){
+          var p = waitLayout ? Promise.resolve(doc.waitUntilLayoutComplete()) : Promise.resolve();
+          p.then(function(){ resolve({ kind: it.kind, mod: mod, doc: doc }); }).catch(reject);
+        }
+        if(it.kind === 'doc'){
+          mod.DocxDocument.load(it.url).then(function(d){ ok(d, true); }).catch(reject);
+        } else if(it.kind === 'ppt'){
+          mod.PptxPresentation.load(it.url).then(function(d){ ok(d, true); }).catch(reject);
+        } else {
+          mod.XlsxWorkbook.load(it.url).then(function(d){ ok(d, false); }).catch(reject);
+        }
+      });
+    });
+  }
+  var pdfjsLoading = null;
+  function loadPdfJs(){
+    if(window.pdfjsLib) return Promise.resolve(window.pdfjsLib);
+    if(pdfjsLoading) return pdfjsLoading;
+    pdfjsLoading = new Promise(function(resolve, reject){
+      var s = document.createElement('script');
+      s.src = '/assets/vendor/pdf.min.js';
+      s.onload = function(){
+        if(window.pdfjsLib){ pdfjsLib.GlobalWorkerOptions.workerSrc = '/assets/vendor/pdf.worker.min.js'; resolve(window.pdfjsLib); }
+        else { pdfjsLoading = null; reject(new Error('pdfjs')); }
+      };
+      s.onerror = function(){ pdfjsLoading = null; reject(new Error('pdfjs')); };
+      document.head.appendChild(s);
+    });
+    return pdfjsLoading;
+  }
+  function mountPdf(url){
+    var seq = ++officeSeq;
+    var host = document.getElementById('pfPdf');
+    if(!host) return;
+    loadPdfJs().then(function(lib){
+      return lib.getDocument({ url: url }).promise;
+    }).then(function(pdf){
+      if(seq !== officeSeq){ try { pdf.destroy(); } catch(e){} return; }
+      var width = Math.max(320, Math.min(860, (host.clientWidth || 860) - 24));
+      var dpr = Math.min(3, Math.max(2, window.devicePixelRatio || 1));
+      host.innerHTML = '';
+      var chain = Promise.resolve();
+      for(var i = 1; i <= pdf.numPages; i++){
+        (function(pageNum){
+          chain = chain.then(function(){
+            if(seq !== officeSeq) return;
+            return pdf.getPage(pageNum).then(function(page){
+              if(seq !== officeSeq) return;
+              var base = page.getViewport({ scale: 1 });
+              var vp = page.getViewport({ scale: (width / base.width) * dpr });
+              var c = document.createElement('canvas');
+              c.width = Math.floor(vp.width); c.height = Math.floor(vp.height);
+              return page.render({ canvasContext: c.getContext('2d'), viewport: vp }).promise.then(function(){
+                if(seq === officeSeq){ c.style.width = ''; c.style.height = ''; host.appendChild(c); }
+              });
+            });
+          });
+        })(i);
+      }
+    }).catch(function(err){
+      if(seq !== officeSeq) return;
+      if(window.console && console.warn) console.warn('pdf preview failed', err);
+      var host2 = document.getElementById('pfPdf');
+      if(host2) host2.innerHTML = '<div class="pf-office-tip">PDF 预览加载失败，请下载原文件查看。</div>';
+    });
+  }
+  function officePagesHTML(pv){
+    var base = (pv && pv.base) || '';
+    var n = (pv && pv.count) || 0;
+    var out = [];
+    for(var i = 1; i <= n; i++){
+      out.push('<img loading="lazy" src="' + esc(base + 'page-' + i + '.jpg') + '" alt="">');
+    }
+    return out.join('');
+  }
+  function hasCachedPreview(it){
+    return canPreviewOffice(it) && it.preview && it.preview.count > 0 && it.preview.base;
+  }
+  function mountOffice(it){
+    var seq = ++officeSeq;
+    var stage = document.getElementById('pfOfficeStage');
+    var tip = document.getElementById('pfOfficeTip');
+    if(!stage) return;
+    var key = officeDocKey(it);
+    var cached = officeDocs[key];
+    var loadP = cached ? Promise.resolve(cached) : officeLoadDoc(it);
+    loadP.then(function(entry){
+      if(seq !== officeSeq) return;
+      if(!cached){
+        if(officeDocs[key]){ officeDocs[key] = entry; }
+        else { officeDocs[key] = entry; officeDocOrder.push(key); officeEvictDocs(); }
+      }
+      if(tip) tip.textContent = '正在渲染…';
+      var v;
+      if(it.kind === 'doc'){
+        v = entry.mod.DocxScrollViewer.fromDocument(stage, entry.doc, { background:'#eef1f4', gap:16, enableTextSelection:true, dpr: Math.min(3, Math.max(2, window.devicePixelRatio || 1)) });
+      } else if(it.kind === 'ppt'){
+        v = entry.mod.PptxScrollViewer.fromPresentation(stage, entry.doc, { background:'#eef1f4', gap:16, enableTextSelection:true, dpr: Math.min(3, Math.max(2, window.devicePixelRatio || 1)) });
+      } else {
+        v = entry.mod.XlsxViewer.fromWorkbook(stage, entry.doc);
+      }
+      officeCleanup = function(){ try { v.destroy(); } catch(e){} };
+      if(tip && tip.parentNode) tip.parentNode.removeChild(tip);
+    }).catch(function(err){
+      if(seq !== officeSeq) return;
+      if(window.console && console.warn) console.warn('office preview failed', err);
+      var host = document.getElementById('pfOfficeView');
+      if(host) host.outerHTML = officeInfoHTML(it);
+    });
+  }
+  function openModal(it){
+    if(!it || !it.url) return;
+    lastFocus = document.activeElement;
+    if(officeCleanup){ officeCleanup(); officeCleanup = null; }
+    officeSeq++;
+    mTitle.textContent = it.title || '';
+    mMeta.textContent = [it.kindName || it.kind || '', fmtSize(it.size), it.fileName || ''].filter(Boolean).join(' · ');
+    mDl.href = dlURL(it.url);
+    var url = esc(it.url);
+    var cover = esc(it.cover || '');
+    var html;
+    if(it.kind === 'image'){
+      html = '<img src="' + url + '" alt="' + esc(it.title || '') + '">';
+    } else if(it.kind === 'video'){
+      html = '<video src="' + url + '"' + (cover ? ' poster="' + cover + '"' : '') + ' controls autoplay playsinline></video>';
+    } else if(it.kind === 'pdf'){
+      html = '<div class="pf-pdf" id="pfPdf"><div class="pf-office-tip">正在渲染 PDF…</div></div>';
+    } else if(hasCachedPreview(it)){
+      html = '<div class="pf-pages" id="pfPages">' + officePagesHTML(it.preview) + '</div>';
+    } else if(canPreviewOffice(it)){
+      html = '<div class="pf-office" id="pfOfficeView"><div class="pf-office-stage" id="pfOfficeStage"><div class="pf-office-tip" id="pfOfficeTip">正在加载预览…</div></div></div>';
+    } else {
+      html = officeInfoHTML(it);
+    }
+    mBody.innerHTML = html;
+    modal.hidden = false;
+    document.body.style.overflow = 'hidden';
+    document.getElementById('pfModalClose').focus();
+    if(it.kind === 'pdf') mountPdf(url);
+    else if(canPreviewOffice(it) && !hasCachedPreview(it)) mountOffice(it);
+  }
+
+  function closeModal(){
+    if(modal.hidden) return;
+    officeSeq++;
+    if(officeCleanup){ officeCleanup(); officeCleanup = null; }
+    mBody.innerHTML = '';         // 清空以停止视频 / 释放 iframe
+    modal.hidden = true;
+    document.body.style.overflow = '';
+    if(lastFocus && lastFocus.focus) lastFocus.focus();
+  }
+
+  modal.addEventListener('click', function(e){
+    if(e.target && e.target.id === 'pfBackdrop') closeModal();
+  });
+  document.getElementById('pfModalClose').addEventListener('click', closeModal);
+  document.getElementById('pfModalClose2').addEventListener('click', closeModal);
+  document.addEventListener('keydown', function(e){
+    if(e.key === 'Escape' || e.keyCode === 27){
+      if(linksModal && !linksModal.hidden){ closeLinks(); return; }
+      closeModal();
+    }
+  });
+
+  function renderGrid(){
+    var shown = active === '__all__' ? items : items.filter(function(it){
+      return it.kind === active;
+    });
+    visible = shown;
+    grid.innerHTML = shown.map(function(it, i){ return cardHTML(it, i); }).join('');
+    grid.hidden = shown.length === 0;
+    empty.hidden = shown.length !== 0;
+    if(shown.length === 0 && items.length !== 0){
+      empty.textContent = '该分类下暂无作品。';
+    }
+  }
+
+  grid.addEventListener('click', function(e){
+    var el = e.target && e.target.closest ? e.target.closest('[data-pf-preview]') : null;
+    if(!el) return;
+    var idx = parseInt(el.getAttribute('data-pf-preview'), 10);
+    if(!isNaN(idx)) openModal(visible[idx]);
+  });
+
+  chips.addEventListener('click', function(e){
+    var btn = e.target.closest ? e.target.closest('.chip') : null;
+    if(!btn) return;
+    active = btn.getAttribute('data-kind') || '__all__';
+    renderChips();
+    renderGrid();
+  });
+
+  renderChips();
+  renderGrid();
+})();
+</script>
+</body>
+</html>

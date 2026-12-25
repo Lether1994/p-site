@@ -1,0 +1,15 @@
+/* Shared behavior styles for the welcome page social/contact row. */
+button.hs-link{ appearance:none; -webkit-appearance:none; font:inherit; cursor:pointer; }
+a.hs-link{ cursor:pointer; }
+.hs-name{ font-weight:inherit; }
+.hs-val{ opacity:.72; font-size:.9em; margin-left:2px; padding-left:7px; border-left:1px solid currentColor; letter-spacing:.02em; }
+.hs-copy-tag{ display:none; margin-left:5px; font-size:10px; opacity:.65; letter-spacing:.04em; }
+button.hs-copy:hover .hs-copy-tag{ display:inline; }
+button.hs-copy.copied{ box-shadow:0 0 0 2px rgba(55,220,140,.4); }
+.hs-toast{
+  position:fixed; left:50%; bottom:28px; transform:translateX(-50%) translateY(10px); z-index:9999;
+  padding:9px 16px; border-radius:999px; background:rgba(12,34,56,.94); color:#fff;
+  font-size:12.5px; letter-spacing:.03em; opacity:0; pointer-events:none;
+  transition:opacity .2s ease, transform .2s ease; box-shadow:0 12px 30px -12px rgba(0,0,0,.6);
+}
+.hs-toast.show{ opacity:1; transform:translateX(-50%) translateY(0); }

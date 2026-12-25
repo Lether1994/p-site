@@ -1,0 +1,21 @@
+certwm_font*.ttf — 水印烧录用内置字体子集
+==========================================
+
+全部为 SIL Open Font License 1.1（开源免费，可嵌入与再分发），
+经 fontTools 子集化为 ASCII + GB2312 全部字符 + 常用标点（共 7544 个字符）：
+
+1) certwm_font.ttf —— 思源黑体 / Noto Sans SC
+   - 可变字体实例化 wght=600
+   - https://fonts.google.com/noto/specimen/Noto+Sans+SC
+   - 许可：https://openfontlicense.org/
+
+2) certwm_font_serif.ttf —— 思源宋体 / Noto Serif SC
+   - 可变字体实例化 wght=600
+   - https://fonts.google.com/noto/specimen/Noto+Serif+SC
+   - 许可：https://openfontlicense.org/
+
+3) certwm_font_kai.ttf —— 霞鹜文楷 / LXGW WenKai (Regular)
+   - https://github.com/lxgw/LxgwWenKai
+   - 许可：SIL Open Font License 1.1（见其 LICENSE 文件）
+
+本仓库仅将这些字体子集用于在服务端把水印文字烧录进证书预览 JPEG。

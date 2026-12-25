@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="version" content="0.9.1">
+<title>关于项目 · P-site</title>
+<link rel="stylesheet" href="/assets/site.css">
+<style>
+  .pj-card{
+    background:#fff; border:1px solid var(--line); border-radius:16px;
+    box-shadow:0 1px 2px rgba(18,50,83,.04); padding:28px 30px 26px;
+  }
+  .pj-head{ display:flex; align-items:center; gap:16px; margin-bottom:14px; }
+  .pj-mark{
+    width:56px; height:56px; border-radius:14px; flex:none;
+    background:linear-gradient(135deg,var(--navy) 0%,var(--blue) 100%);
+    color:#fff; display:flex; align-items:center; justify-content:center;
+    font-size:26px; font-weight:700; letter-spacing:.02em;
+  }
+  .pj-head h2{ margin:0; font-size:22px; letter-spacing:.02em; }
+  .pj-tagline{ margin-top:5px; font-size:12.5px; color:var(--muted); letter-spacing:.04em; }
+  .pj-desc{
+    margin:0 0 22px; padding:14px 16px; border-radius:12px;
+    background:var(--blue-soft); border:1px solid #dbe7f5;
+    font-size:13.5px; line-height:1.9; color:#33465a;
+  }
+  .pj-meta{ display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:10px 14px; }
+  .pj-item{ border:1px solid var(--line); border-radius:11px; padding:10px 13px; background:#fbfdff; min-width:0; }
+  .pj-item .k{ font-size:11px; color:var(--muted); letter-spacing:.1em; margin-bottom:4px; }
+  .pj-item .v{ font-size:13px; color:var(--ink); line-height:1.6; word-break:break-word; }
+  .pj-item .v a{ color:#18457a; text-decoration:none; }
+  .pj-item .v a:hover{ text-decoration:underline; }
+  .pj-links{ display:flex; flex-wrap:wrap; gap:10px; margin-top:20px; }
+  .pj-links a{
+    display:inline-flex; align-items:center; gap:7px;
+    padding:8px 14px; border-radius:9px; font-size:12.5px;
+    border:1px solid #cfe0f3; background:var(--blue-soft); color:#18457a; text-decoration:none;
+  }
+  .pj-links a.primary{ background:var(--navy); border-color:var(--navy); color:#fff; }
+  .pj-links a:hover{ filter:brightness(.97); }
+  .pj-links svg{ width:15px; height:15px; flex:none; }
+  .pj-foot{ margin-top:18px; text-align:center; font-size:11.5px; color:var(--muted); letter-spacing:.04em; }
+  @media (max-width: 639px){
+    .pj-card{ padding:20px 18px; }
+    .pj-head{ gap:12px; }
+    .pj-mark{ width:46px; height:46px; font-size:22px; border-radius:12px; }
+  }
+</style>
+</head>
+<body>
+<nav class="side-nav" aria-label="站点导航"></nav>
+<main class="pg pj-page">
+  <div class="pg-head">
+    <div>
+      <h1>关于项目</h1>
+      <div class="sub">ABOUT PROJECT</div>
+    </div>
+    <span class="badge">v0.9.1</span>
+  </div>
+
+  <section class="pj-card">
+    <div class="pj-head">
+      <div class="pj-mark" aria-hidden="true">P</div>
+      <div>
+        <h2>P-site</h2>
+        <div class="pj-tagline">Go 单容器个人主页站点模板</div>
+      </div>
+    </div>
+    <p class="pj-desc">集首页、简历、作品集、证书、知识库、留言板于一体的个人主页模板；单个 Go 二进制 + 一个 Docker 镜像，数据全部保存在 data/ 卷，带管理后台与 GitHub 镜像发布。开源分享，欢迎了解、学习与部署。</p>
+    <div class="pj-meta">
+      <div class="pj-item">
+        <div class="k">作者 / 维护者</div>
+        <div class="v"><a href="https://github.com/Lether1994" target="_blank" rel="noopener noreferrer">Lether1994</a></div>
+      </div>
+      <div class="pj-item">
+        <div class="k">源码仓库</div>
+        <div class="v"><a href="https://github.com/Lether1994/p-site" target="_blank" rel="noopener noreferrer">github.com/Lether1994/p-site</a></div>
+      </div>
+      <div class="pj-item">
+        <div class="k">开源许可证</div>
+        <div class="v">MIT</div>
+      </div>
+      <div class="pj-item">
+        <div class="k">版本</div>
+        <div class="v">0.9.1</div>
+      </div>
+      <div class="pj-item">
+        <div class="k">技术栈</div>
+        <div class="v">Go · 原生 HTML/CSS/JS · Docker</div>
+      </div>
+      <div class="pj-item">
+        <div class="k">镜像发布</div>
+        <div class="v">ghcr.io/lether1994/p-site</div>
+      </div>
+    </div>
+    <div class="pj-links">
+      <a class="primary" href="https://github.com/Lether1994/p-site" target="_blank" rel="noopener noreferrer">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.5.5l2-2A5 5 0 0 0 12.5 4.5l-1 1"/><path d="M14 11a5 5 0 0 0-7.5-.5l-2 2A5 5 0 0 0 11.5 19.5l1-1"/></svg>
+        <span>查看源码 / 部署</span>
+      </a>
+      <a href="https://github.com/Lether1994" target="_blank" rel="noopener noreferrer">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
+        <span>作者主页</span>
+      </a>
+    </div>
+  </section>
+  <p class="pj-foot">P-site · Go 单容器个人主页站点模板</p>
+</main>
+</body>
+</html>

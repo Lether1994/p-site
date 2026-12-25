@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>首页</title>
+<link rel="stylesheet" href="/assets/site.css">
+<style>
+  html,body{ height:100%; }
+  body{ background:radial-gradient(1200px 700px at 15% 10%,#1e4d82 0%,transparent 55%),radial-gradient(900px 600px at 90% 90%,#0d2b4a 0%,transparent 60%),linear-gradient(140deg,#081a2c 0%,#0e2843 55%,#123b65 100%); color:#eef5fd; }
+  .welcome-pg{ min-height:calc(100vh - 0px); max-width:none; margin:0; padding:64px 28px; display:flex; align-items:center; justify-content:center; box-sizing:border-box; }
+  .w-card{ width:min(680px,100%); text-align:center; padding:44px 42px 38px; border-radius:28px; background:rgba(255,255,255,.055); border:1px solid rgba(190,220,255,.18); box-shadow:0 32px 80px -36px rgba(0,0,0,.75), inset 0 1px 0 rgba(255,255,255,.08); backdrop-filter:blur(10px); }
+  .w-photo{ width:170px; height:170px; margin:0 auto 22px; border-radius:50%; overflow:hidden; border:3px solid rgba(255,255,255,.55); box-shadow:0 18px 40px -18px rgba(0,0,0,.8), 0 0 0 8px rgba(143,184,230,.12); background:#17406b; }
+  .w-photo img{ width:100%; height:100%; object-fit:cover; display:block; }
+  .w-owner{ margin:0; font-size:30px; letter-spacing:.14em; font-weight:700; color:#fff; }
+  .w-tag{ margin-top:8px; font-size:12px; letter-spacing:.3em; color:rgba(200,222,247,.76); text-transform:uppercase; }
+  .w-line{ width:36px; height:2px; margin:20px auto; border-radius:2px; background:linear-gradient(90deg,transparent,#8fb8e6,transparent); }
+  .w-welcome{ margin:0 auto; max-width:520px; font-size:19px; line-height:1.85; letter-spacing:.04em; color:#dbe9f8; }
+  .home-social{ display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:10px; margin-top:28px; }
+  .hs-link{ display:inline-flex; align-items:center; gap:7px; padding:8px 15px; border-radius:999px; font-size:12.5px; letter-spacing:.04em; color:#e8f2fd; text-decoration:none; background:rgba(255,255,255,.08); border:1px solid rgba(190,220,255,.2); transition:background .15s ease, transform .15s ease, border-color .15s ease; }
+  a.hs-link:hover{ background:rgba(143,184,230,.22); border-color:rgba(190,220,255,.48); transform:translateY(-1px); }
+  .hs-link svg{ width:15px; height:15px; flex:none; }
+  .hs-empty{ font-size:12px; color:rgba(200,222,247,.6); }
+  @media (max-width:640px){
+    .welcome-pg{ padding:36px 16px; }
+    .w-card{ padding:30px 20px 26px; border-radius:22px; }
+    .w-photo{ width:132px; height:132px; }
+    .w-owner{ font-size:24px; }
+    .w-welcome{ font-size:16px; }
+  }
+  @media print{
+    body{ background:#fff !important; color:#123253 !important; }
+    .w-card{ box-shadow:none; border:1px solid #d8e2ee; background:#fff; }
+    .w-owner,.w-welcome{ color:#123253; }
+    .hs-link{ color:#123253; border-color:#d8e2ee; background:#fff; }
+  }
+  @media (max-width:639px){ .welcome-pg{ min-height:calc(100vh - 56px) !important; } }
+</style>
+</head>
+<body>
+<nav class="side-nav" aria-label="站点导航"></nav>
+<main class="pg welcome-pg">
+  <section class="w-card">
+    <div class="w-photo"><img src="{{photo_url}}" alt="{{owner}}"></div>
+    <h1 class="w-owner">{{owner}}</h1>
+    <div class="w-tag">{{tagline}}</div>
+    <div class="w-line"></div>
+    <p class="w-welcome">{{welcome}}</p>
+    <div class="home-social">{{social}}</div>
+  </section>
+</main>
+</body>
+</html>
