@@ -1,0 +1,67 @@
+:root{
+  --navy:#123253; --navy-deep:#0c2238; --blue:#1c5fa8; --blue-soft:#eaf1f9;
+  --ink:#1d2b3a; --muted:#66788c; --line:#d8e2ee; --bg:#f4f7fb; --navw:176px;
+}
+*{ box-sizing:border-box; }
+html,body{ margin:0; }
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+  color:var(--ink); background:var(--bg); min-height:100vh;
+  padding-left:var(--navw);
+}
+.side-nav{
+  position:fixed; top:0; left:0; bottom:0; width:var(--navw); z-index:20;
+  background:linear-gradient(180deg,var(--navy-deep) 0%,var(--navy) 100%);
+  display:flex; flex-direction:column; padding:18px 12px; gap:4px;
+}
+.nav-brand{ display:flex; align-items:center; gap:10px; padding:4px 8px 18px; margin-bottom:12px; border-bottom:1px solid rgba(255,255,255,.12); }
+.nav-badge{ width:36px; height:36px; border-radius:10px; background:rgba(255,255,255,.13); display:flex; align-items:center; justify-content:center; font-weight:700; font-size:18px; color:#fff; flex:none; }
+.nav-brand b{ display:block; font-size:14px; letter-spacing:.08em; font-weight:600; color:#fff; }
+.nav-brand small{ display:block; font-size:10.5px; color:rgba(200,222,247,.72); letter-spacing:.12em; margin-top:2px; }
+.nav-item{
+  display:flex; align-items:center; gap:10px; padding:9px 10px; border-radius:9px;
+  color:rgba(226,238,250,.86); text-decoration:none; font-size:13px; letter-spacing:.06em;
+  background:transparent; border:0; cursor:pointer; font-family:inherit; width:100%; text-align:left;
+}
+.nav-item svg{ width:18px; height:18px; flex:none; opacity:.9; }
+.nav-item:hover{ background:rgba(255,255,255,.09); color:#fff; }
+.nav-item.active{ background:rgba(143,184,230,.18); color:#fff; }
+.nav-spacer{ flex:1; }
+.nav-sep{ height:1px; margin:8px 6px 6px; background:rgba(255,255,255,.12); }
+main.pg{ max-width:900px; margin:0 auto; padding:36px 28px 60px; }
+.pg-head{ display:flex; align-items:flex-end; gap:12px; margin-bottom:20px; }
+.pg-head h1{ margin:0; font-size:24px; letter-spacing:.02em; }
+.pg-head .sub{ color:var(--muted); font-size:11.5px; letter-spacing:.14em; margin-top:6px; }
+.empty{
+  background:#fff; border:1px dashed #b9c9db; border-radius:14px; padding:40px 26px;
+  text-align:center; color:var(--muted); font-size:14px; line-height:1.9;
+}
+.empty b{ color:var(--ink); }
+.empty code{ background:var(--blue-soft); color:#18457a; padding:1px 6px; border-radius:5px; font-size:12.5px; }
+@media (max-width: 899px){
+  :root{ --navw:64px; }
+  .nav-brand > div:not(.nav-badge){ display:none; }
+  .nav-brand{ justify-content:center; padding:4px 0 14px; }
+  .nav-item{ justify-content:center; padding:10px 0; }
+  .nav-item .lbl{ display:none; }
+}
+@media (max-width: 639px){
+  body{ padding-left:0; padding-top:56px; }
+  .side-nav{ right:0; bottom:auto; width:100%; height:56px; flex-direction:row; align-items:center; padding:0 10px; gap:2px; }
+  .nav-brand{ border-bottom:0; margin:0; padding:0 6px 0 0; }
+  .nav-spacer, .nav-sep{ display:none; }
+  .nav-item{ width:auto; padding:7px 9px; font-size:12px; }
+  .nav-item .lbl{ display:inline; }
+}
+
+/* Printing: templates are A4-friendly by default (nav/buttons hidden, no web
+   paddings, backgrounds kept). @page margin stays 0 so Chrome has no room to
+   draw its own date/title/URL header & footer; visual margins come from
+   main.pg padding instead. */
+@media print{
+  @page{ size:A4; margin:0; }
+  html, body{ background:#fff !important; margin:0 !important; padding:0 !important; min-height:0 !important; }
+  .side-nav, .print-fab{ display:none !important; }
+  main.pg{ max-width:none !important; width:auto !important; margin:0 !important; padding:12mm !important; box-sizing:border-box !important; }
+  *{ -webkit-print-color-adjust:exact !important; print-color-adjust:exact !important; }
+}

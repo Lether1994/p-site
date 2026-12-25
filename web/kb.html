@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="version" content="0.10.0">
+<title>知识库 · 张三</title>
+<link rel="stylesheet" href="/assets/site.css">
+<link rel="stylesheet" href="/assets/kb.css">
+<style>
+  .pg-head{ display:flex; align-items:flex-end; gap:12px; margin-bottom:16px; }
+  .pg-head h1{ margin:0; font-size:24px; }
+  .pg-head .sub{ color:var(--muted); font-size:11.5px; letter-spacing:.14em; margin-top:6px; }
+  .pg-head .badge{
+    margin-left:auto; font-size:11px; color:#18457a; background:var(--blue-soft);
+    border:1px solid #cfe0f3; border-radius:999px; padding:3px 10px; white-space:nowrap;
+  }
+  main.pg.kb-page{ max-width:none; margin:0; padding:26px 30px 56px; }
+  .kb-page .pg-head{ margin-bottom:16px; }
+  .kb-layout{ display:grid; grid-template-columns:302px minmax(0,1fr); gap:18px; align-items:start; }
+  .kb-side{
+    background:#fff; border:1px solid var(--line); border-radius:14px; padding:12px;
+    box-shadow:0 1px 2px rgba(18,50,83,.04); position:sticky; top:22px;
+    max-height:calc(100vh - 44px); display:flex; flex-direction:column; gap:8px;
+  }
+  .kb-search{
+    width:100%; box-sizing:border-box; padding:8px 11px; border:1px solid var(--line);
+    border-radius:10px; font:inherit; font-size:13px; outline:none; background:#fbfdff; color:#16314f; flex:none;
+  }
+  .kb-search:focus{ border-color:#9cc0e6; box-shadow:0 0 0 3px rgba(28,95,168,.1); }
+  .kb-side .kb-tree{ flex:1; padding-right:2px; }
+  .kb-main{
+    background:#fff; border:1px solid var(--line); border-radius:14px; padding:26px 36px 38px;
+    box-shadow:0 1px 2px rgba(18,50,83,.04); min-height:520px;
+  }
+  .kb-article-head{ border-bottom:1px solid var(--line); padding-bottom:12px; margin-bottom:16px; }
+  .kb-article-head h1{ margin:0 0 8px; font-size:23px; line-height:1.35; color:#102b45; }
+  .kb-article-meta{ display:flex; flex-wrap:wrap; align-items:center; gap:6px 10px; font-size:11.5px; color:var(--muted); }
+  .kb-article-meta .dl{ color:#1c5fa8; text-decoration:none; border:1px solid #cfe0f3; border-radius:6px; padding:1px 8px; background:#f4f9fe; }
+  .kb-article-meta .dl:hover{ background:#e8f2fc; }
+  .kb-tag{ display:inline-block; font-size:11px; color:#2c5d8e; background:#eef5fc; border:1px solid #d5e6f6; border-radius:999px; padding:1px 8px; }
+  .kb-welcome{ color:#4a5d70; }
+  .kb-welcome h2{ margin:0 0 8px; font-size:17px; color:#18395a; }
+  .kb-welcome p{ font-size:13px; line-height:1.8; margin:8px 0; }
+  .kb-sample{ display:grid; gap:10px; margin-top:14px; }
+  .kb-sample .card-item{ border:1px solid var(--line); border-radius:11px; padding:12px 14px; background:#fbfdff; }
+  .kb-sample .card-item b{ display:block; font-size:13.5px; margin-bottom:4px; color:#1e3a55; }
+  .kb-sample .card-item span{ font-size:12px; color:#5c7085; line-height:1.7; }
+  .tpl-note{ margin:0 0 14px; padding:9px 13px; border-radius:10px; background:#fff8e6; border:1px solid #f5dca0; color:#7a5a14; font-size:12px; line-height:1.7; }
+  @media (max-width: 1100px){
+    .kb-layout{ grid-template-columns:260px minmax(0,1fr); }
+    main.pg.kb-page{ padding:22px 20px 46px; }
+    .kb-main{ padding:22px 24px 30px; }
+  }
+  @media (max-width: 820px){
+    .kb-layout{ grid-template-columns:1fr; }
+    .kb-side{ position:static; max-height:none; }
+    .kb-side .kb-tree{ max-height:260px; }
+    .kb-main{ padding:18px 16px 24px; }
+  }
+</style>
+</head>
+<body>
+<nav class="side-nav" aria-label="站点导航"></nav>
+<main class="pg kb-page">
+  <div class="pg-head">
+    <div><h1>知识库</h1><div class="sub">KNOWLEDGE BASE</div></div>
+    <span class="badge" id="kbBadge">文档</span>
+  </div>
+  <div class="kb-layout">
+    <aside class="kb-side">
+      <input class="kb-search" id="kbSearch" type="search" placeholder="搜索文档…" autocomplete="off">
+      <div class="kb-tree" id="kbTree"></div>
+    </aside>
+    <section class="kb-main" id="kbMain"></section>
+  </div>
+</main>
+<script src="/assets/kb-viewer.js"></script>
+<script>
+(function(){
+  var V = window.KBViewer;
+  var data = { saved: false, categories: [], docs: [] };
+  var state = { q: '', current: '', collapsed: {} };
+  var $ = function(id){ return document.getElementById(id); };
+  function esc(s){ return V.esc(s); }
+  function fmtDate(s){
+    if(!s) return '';
+    return String(s).replace('T', ' ').slice(0, 10);
+  }
+  function catName(id){
+    for(var i = 0; i < data.categories.length; i++){
+      if(data.categories[i].id === id) return data.categories[i].name;
+    }
+    return '';
+  }
+  function docExt(d){ return V.fileExt(d); }
+  function docMatches(d, q){
+    if(!q) return true;
+    var hay = [d.title, d.summary, (d.tags || []).join(' '), d.plain || '', d.file ? d.file.orig : ''].join(' ').toLowerCase();
+    return q.split(/\s+/).every(function(w){ return !w || hay.indexOf(w) >= 0; });
+  }
+  function visibleDocs(){
+    var q = state.q.trim().toLowerCase();
+    return data.docs.filter(function(d){ return docMatches(d, q); });
+  }
+  function buildGroups(list){
+    var groups = [];
+    data.categories.forEach(function(c){
+      var docs = list.filter(function(d){ return d.categoryId === c.id; });
+      if(docs.length) groups.push({ key: c.id, name: c.name, docs: docs });
+    });
+    var uncat = list.filter(function(d){ return !catName(d.categoryId); });
+    if(uncat.length) groups.push({ key: '__none__', name: '未分类', docs: uncat });
+    return groups;
+  }
+  function renderTree(){
+    var box = $('kbTree');
+    var list = visibleDocs();
+    if(!data.docs.length){ box.innerHTML = '<div class="kb-empty-list">暂无文档</div>'; return; }
+    var groups = buildGroups(list);
+    if(!groups.length){ box.innerHTML = '<div class="kb-empty-list">没有匹配的文档</div>'; return; }
+    var searching = !!state.q.trim();
+    var html = '';
+    groups.forEach(function(g){
+      var open = searching ? true : !state.collapsed[g.key];
+      html += '<div class="kb-folder' + (open ? ' open' : '') + '" data-key="' + esc(g.key) + '">'
+        + '<button type="button" class="kb-folder-head" data-folder="' + esc(g.key) + '" aria-expanded="' + (open ? 'true' : 'false') + '">'
+        + '<span class="kb-chev">▶</span>'
+        + '<span class="kb-folder-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></span>'
+        + '<span class="kb-folder-name">' + esc(g.name) + '</span><span class="kb-folder-count">' + g.docs.length + '</span></button>'
+        + '<div class="kb-folder-docs"' + (open ? '' : ' hidden') + '>';
+      g.docs.forEach(function(d){
+        html += '<button type="button" class="kb-docitem' + (d.id === state.current ? ' active' : '') + '" data-doc="' + esc(d.id) + '" title="' + esc(d.title) + '">'
+          + V.fileIconHTML(d)
+          + '<span class="t">' + esc(d.title) + '</span>'
+          + (d.pinned ? '<span class="pin">置顶</span>' : '')
+          + '</button>';
+      });
+      html += '</div></div>';
+    });
+    box.innerHTML = html;
+    Array.prototype.forEach.call(box.querySelectorAll('[data-folder]'), function(b){
+      b.addEventListener('click', function(){
+        var key = b.getAttribute('data-folder');
+        if(state.q.trim()){ state.q = ''; $('kbSearch').value = ''; }
+        state.collapsed[key] = !state.collapsed[key];
+        renderTree();
+      });
+    });
+    Array.prototype.forEach.call(box.querySelectorAll('[data-doc]'), function(b){
+      b.addEventListener('click', function(){ selectDoc(b.getAttribute('data-doc'), true); });
+    });
+  }
+  function renderWelcome(){
+    var note = '';
+    if(data.saved && !data.docs.length){
+      note = '<div class="tpl-note">知识库已启用，但还没有公开文档（文档可能全部设置为隐藏或尚未创建）。登录后台「模块管理 → 知识库」添加或上传文档。</div>';
+    } else if(!data.saved){
+      note = '<div class="tpl-note">还没有公开文档：登录后台 → 模块管理 → 知识库，新建 Markdown 文档或直接上传已有文档即可在这里呈现。</div>';
+    }
+    $('kbMain').innerHTML = '<div class="kb-welcome">' + note
+      + '<h2>欢迎使用知识库</h2>'
+      + '<p>左侧是文件树：分类为文件夹、文档为文件，点击左上角搜索可快速过滤。右侧为预览区，Markdown 文档直接排版显示；上传的 PDF / Word / Excel / PPT / 图片 / 文本文件也在右侧直接预览，并可下载原文件。</p>'
+      + '<div class="kb-sample">'
+      + '<div class="card-item"><b>示例：快速开始</b><span>介绍知识库的用途与目录结构，替换为你的笔记、手册或经验总结。</span></div>'
+      + '<div class="card-item"><b>示例：上传已有文档</b><span>在后台「上传文档」一次选择多个文档，自动生成左侧文件树条目。</span></div>'
+      + '<div class="card-item"><b>示例：常见问题</b><span>整理高频问题与解决办法，支持全文搜索。</span></div>'
+      + '</div></div>';
+  }
+  function selectDoc(id, push){
+    var d = null;
+    for(var i = 0; i < data.docs.length; i++){ if(data.docs[i].id === id){ d = data.docs[i]; break; } }
+    if(!d){
+      if(data.docs.length) d = data.docs[0];
+    }
+    if(!d){ state.current = ''; V.destroyViewer(); renderWelcome(); renderTree(); return; }
+    V.destroyViewer();
+    state.current = d.id;
+    var tags = (d.tags || []).map(function(t){ return '<span class="kb-tag">' + esc(t) + '</span>'; }).join('');
+    var metaBits = ['<span>' + esc(catName(d.categoryId) || '未分类') + '</span>', '<span>更新于 ' + esc(fmtDate(d.updatedAt)) + '</span>'];
+    if(d.kind === 'file' && d.file){
+      metaBits.push('<span>' + esc(V.fmtSize(d.file.size)) + '</span>');
+      metaBits.push('<a class="dl" href="' + esc(d.fileUrl || '#') + '" download>下载原文件</a>');
+    }
+    if(tags) metaBits.push('<span>' + tags + '</span>');
+    $('kbMain').innerHTML = '<div class="kb-article-head">'
+      + '<h1>' + esc(d.title) + '</h1>'
+      + '<div class="kb-article-meta">' + metaBits.join('') + '</div></div>'
+      + '<div class="kb-fileview" id="kbFileView"></div>';
+    var view = $('kbFileView');
+    if(d.kind === 'file' && d.file){
+      V.renderFilePreview(view, { url: d.fileUrl || '', ext: docExt(d), title: d.title });
+    } else {
+      view.className = 'kb-article';
+      view.innerHTML = d.html || '';
+    }
+    renderTree();
+    if(push){
+      var url = location.pathname + '?doc=' + encodeURIComponent(d.id);
+      try { history.replaceState(null, '', url); } catch(e){}
+    }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+  function renderAll(){
+    $('kbBadge').textContent = data.docs.length ? (data.docs.length + ' 篇文档') : '文档';
+    renderTree();
+    var want = state.current;
+    if(!want){
+      var m = /[?&]doc=([^&]+)/.exec(location.search);
+      if(m){ try { want = decodeURIComponent(m[1]); } catch(e){} }
+    }
+    if(!want && data.docs.length) want = data.docs[0].id;
+    if(want){ selectDoc(want, false); } else { renderWelcome(); }
+  }
+  $('kbSearch').addEventListener('input', function(e){
+    state.q = e.target.value || '';
+    renderTree();
+  });
+  fetch('/api/kb', { credentials: 'same-origin' }).then(function(r){ return r.json(); }).then(function(res){
+    if(res && res.ok){
+      data.categories = res.categories || [];
+      data.docs = res.docs || [];
+      data.saved = !!res.saved;
+    }
+    renderAll();
+  }).catch(function(){ renderAll(); });
+})();
+</script>
+</body>
+</html>

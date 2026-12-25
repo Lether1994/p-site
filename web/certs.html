@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="version" content="0.10.0">
+<title>证书 · 张三</title>
+<link rel="stylesheet" href="/assets/site.css">
+<style>
+  .tpl-note{
+    margin:0 0 18px; padding:10px 14px; border-radius:10px;
+    background:#fff8e6; border:1px solid #f5dca0; color:#7a5a14; font-size:12.5px; line-height:1.7;
+  }
+  .pg-head{ display:flex; align-items:flex-end; gap:12px; margin-bottom:16px; }
+  .pg-head h1{ margin:0; font-size:24px; }
+  .pg-head .sub{ color:var(--muted); font-size:11.5px; letter-spacing:.14em; margin-top:6px; }
+  .pg-head .badge{
+    margin-left:auto; font-size:11px; color:#18457a; background:var(--blue-soft);
+    border:1px solid #cfe0f3; border-radius:999px; padding:3px 10px; white-space:nowrap;
+  }
+  .dlbar{
+    margin:0 0 16px; padding:12px 14px; border-radius:12px; border:1px solid var(--line);
+    background:#fff; display:flex; align-items:center; gap:10px; flex-wrap:wrap;
+    font-size:13px; color:#33465a; line-height:1.7;
+  }
+  .dlbar[hidden]{ display:none; }
+  .dlbar.ok{ background:#eefaf3; border-color:#bfe8d2; color:#155c3a; }
+  .dlbar.off{ background:#fff8e6; border-color:#f5dca0; color:#7a5a14; }
+  .dlbar input[type="password"], .dlbar input[type="text"]{
+    font:inherit; font-size:13px; padding:6px 10px; border:1px solid var(--line); border-radius:8px;
+    background:#fff; width:190px; outline:none;
+  }
+  .dlbar input:focus{ border-color:#9dbde0; box-shadow:0 0 0 3px rgba(28,95,168,.1); }
+  .dlbar button{
+    font:inherit; font-size:12.5px; color:#fff; background:var(--navy); border:0; border-radius:8px;
+    padding:7px 14px; cursor:pointer;
+  }
+  .dlbar button:hover{ background:#0f2b47; }
+  .dlbar .msg{ font-size:12.5px; color:#b42318; }
+  .dlbar a{ color:inherit; }
+  .cert-filter{ display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin:0 0 14px; }
+  .cert-filter[hidden]{ display:none; }
+  .cert-filter button{
+    font:inherit; font-size:12px; color:#33465a; background:#fff; border:1px solid var(--line);
+    border-radius:999px; padding:5px 12px; cursor:pointer; display:inline-flex; align-items:center; gap:4px;
+  }
+  .cert-filter button:hover{ border-color:#9dbde0; color:#18457a; }
+  .cert-filter button.active{ background:var(--navy); border-color:var(--navy); color:#fff; }
+  .cert-filter button .cnt{ font-size:11px; color:var(--muted); }
+  .cert-filter button.active .cnt{ color:rgba(255,255,255,.75); }
+  .grid{ display:grid; grid-template-columns:repeat(auto-fill,minmax(220px,1fr)); gap:14px; }
+  .cert{
+    background:#fff; border:1px solid var(--line); border-radius:14px; overflow:hidden;
+    box-shadow:0 1px 2px rgba(18,50,83,.04); display:flex; flex-direction:column;
+  }
+  .cert .thumb{
+    position:relative; height:150px; overflow:hidden; border:0; padding:0; cursor:zoom-in;
+    background:linear-gradient(135deg,#eef4fb 0%,#dbe7f5 100%); display:block; width:100%;
+    font:inherit; color:inherit;
+  }
+  .cert .thumb img{ width:100%; height:100%; object-fit:cover; display:block; }
+  .cert .thumb .cert-fallback{
+    position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
+  }
+  .wm{
+    position:absolute; inset:-30%; pointer-events:none;
+    background:repeating-linear-gradient(-32deg, rgba(28,95,168,.16) 0 2px, transparent 2px 26px);
+  }
+  .wm-text{ position:absolute; inset:0; pointer-events:none; background-repeat:repeat; background-position:center; }
+  .cert .thumb .type-tag{
+    position:absolute; left:8px; top:8px; z-index:2; font-size:11px; line-height:1.4;
+    padding:2px 8px; border-radius:999px; background:rgba(255,255,255,.92); color:#18457a;
+    border:1px solid #cfe0f3; box-shadow:0 2px 6px -4px rgba(12,34,56,.35); white-space:nowrap;
+  }
+  .cert .seal{
+    position:relative; z-index:1; width:54px; height:54px; border-radius:50%;
+    background:#fff; border:2px solid #b9cde4; color:var(--navy);
+    display:flex; align-items:center; justify-content:center; font-weight:700; font-size:12px; letter-spacing:.08em;
+  }
+  .cert .info{ padding:12px 14px; display:flex; flex-direction:column; gap:2px; flex:1; }
+  .cert .info b{ display:block; font-size:14px; line-height:1.45; }
+  .cert .info span{ display:block; margin-top:2px; font-size:12px; color:var(--muted); }
+  .cert .info small{ display:block; margin-top:2px; font-size:11.5px; color:var(--muted); }
+  .cert .info .desc{ font-size:12px; color:#33465a; line-height:1.65; margin:4px 0 0; }
+  .cert-actions{ margin-top:auto; padding-top:10px; display:flex; gap:8px; flex-wrap:wrap; }
+  .cert-actions button, .cert-actions a{
+    font:inherit; font-size:12px; color:#18457a; text-decoration:none; border:1px solid #cfe0f3;
+    border-radius:8px; padding:5px 10px; background:#f7fbff; cursor:pointer;
+  }
+  .cert-actions button:hover, .cert-actions a:hover{ background:#eaf4ff; }
+  .empty{ padding:28px 16px; text-align:center; color:var(--muted); font-size:13px; border:1px dashed var(--line); border-radius:14px; background:#fff; }
+  .foot-note{ margin-top:16px; font-size:12.5px; color:var(--muted); line-height:1.8; }
+  /* 预览弹窗 */
+  .cert-modal[hidden]{ display:none; }
+  .cert-modal{ position:fixed; inset:0; z-index:200; display:flex; align-items:center; justify-content:center; padding:20px; }
+  .cert-backdrop{ position:absolute; inset:0; background:rgba(10,20,35,.62); }
+  .cert-dialog{
+    position:relative; background:#fff; border-radius:14px; box-shadow:0 18px 60px rgba(8,20,40,.32);
+    width:min(900px,96vw); max-height:92vh; display:flex; flex-direction:column; overflow:hidden;
+  }
+  .cert-modal-head{ display:flex; align-items:flex-start; gap:12px; padding:14px 16px 10px; border-bottom:1px solid var(--line); }
+  .cert-modal-head h3{ margin:0; font-size:15px; }
+  .cert-modal-head .meta{ margin-top:4px; font-size:11.5px; color:var(--muted); }
+  .cert-modal-close{
+    margin-left:auto; flex:none; width:32px; height:32px; border-radius:8px; border:1px solid var(--line);
+    background:#fff; color:#33465a; font-size:18px; line-height:1; cursor:pointer;
+  }
+  .cert-modal-close:hover{ background:#f2f6fb; }
+  .cert-modal-body{ flex:1; min-height:0; overflow:auto; background:#0f1b2d; display:flex; align-items:center; justify-content:center; padding:16px; }
+  .cert-view{ position:relative; display:inline-block; max-width:100%; line-height:0; border-radius:6px; overflow:hidden; box-shadow:0 10px 30px -18px rgba(0,0,0,.6); }
+  .cert-view img{ display:block; max-width:100%; max-height:68vh; width:auto; height:auto; }
+  .cert-view .wm{ inset:0; }
+  .cert-view .wm-text{ font-size:20px; letter-spacing:.2em; color:rgba(28,95,168,.5); }
+  .cert-modal-foot{ display:flex; gap:8px; padding:10px 16px; border-top:1px solid var(--line); background:#fbfdff; }
+  .cert-modal-foot a, .cert-modal-foot button{
+    font:inherit; font-size:12px; color:#18457a; text-decoration:none; border:1px solid #cfe0f3;
+    border-radius:8px; padding:6px 12px; background:#f7fbff; cursor:pointer;
+  }
+  .cert-modal-foot a:hover, .cert-modal-foot button:hover{ background:#eaf4ff; }
+  .cert-modal-foot .spacer{ flex:1; }
+  @media (max-width: 520px){
+    .cert .thumb{ height:132px; }
+    .dlbar input[type="password"], .dlbar input[type="text"]{ width:100%; }
+  }
+</style>
+</head>
+<body>
+<nav class="side-nav" aria-label="站点导航"></nav>
+<main class="pg">
+  <div class="tpl-note" id="certNote">
+    还没有证书 — 上面是内置占位示例。登录后台「模块管理 → 证书」上传证书（图片或 PDF）后会替换本页；把页面放到 <code>data/content/certs.html</code> 可覆盖本页。
+  </div>
+  <div class="pg-head">
+    <div><h1>资质证书</h1><div class="sub" id="certSub">CERTIFICATES · 模板示例</div></div>
+    <span class="badge" id="certBadge">模板示例</span>
+  </div>
+  <div class="dlbar" id="certDlBar" hidden></div>
+  <div class="cert-filter" id="certFilter" hidden></div>
+  <div class="grid" id="certGrid">
+    <article class="cert">
+      <div class="thumb">
+        <img src="/assets/certs/sample-certificate.svg" alt="示例证书占位图">
+        <div class="wm"></div>
+        <div class="wm-text">模板示例 · 仅供预览</div>
+      </div>
+      <div class="info"><b>示例证书 A</b><span>示例颁证机构</span><small>2023.06</small></div>
+    </article>
+    <article class="cert">
+      <div class="thumb">
+        <img src="/assets/certs/sample-certificate.svg" alt="示例证书占位图">
+        <div class="wm"></div>
+        <div class="wm-text">模板示例 · 仅供预览</div>
+      </div>
+      <div class="info"><b>示例证书 B</b><span>示例颁证机构</span><small>2022.09</small></div>
+    </article>
+    <article class="cert">
+      <div class="thumb">
+        <img src="/assets/certs/sample-certificate.svg" alt="示例证书占位图">
+        <div class="wm"></div>
+        <div class="wm-text">模板示例 · 仅供预览</div>
+      </div>
+      <div class="info"><b>示例证书 C</b><span>示例颁证机构</span><small>2021.11</small></div>
+    </article>
+    <article class="cert">
+      <div class="thumb">
+        <img src="/assets/certs/sample-certificate.svg" alt="示例证书占位图">
+        <div class="wm"></div>
+        <div class="wm-text">模板示例 · 仅供预览</div>
+      </div>
+      <div class="info"><b>示例证书 D</b><span>示例颁证机构</span><small>2020.05</small></div>
+    </article>
+  </div>
+  <div class="empty" id="certEmpty" hidden>暂无证书：请在后台「模块管理 → 证书」上传证书（图片或 PDF）。</div>
+  <p class="foot-note" id="certFootNote">
+    说明：证书原件不公开，仅展示缩小后的带水印预览图；下载原件需在下载开启时输入管理人提供的下载口令。
+  </p>
+</main>
+
+<div class="cert-modal" id="certModal" hidden role="dialog" aria-modal="true" aria-labelledby="certModalTitle">
+  <div class="cert-backdrop" id="certBackdrop"></div>
+  <div class="cert-dialog">
+    <div class="cert-modal-head">
+      <div><h3 id="certModalTitle"></h3><div class="meta" id="certModalMeta"></div></div>
+      <button type="button" class="cert-modal-close" id="certModalClose" aria-label="关闭">×</button>
+    </div>
+    <div class="cert-modal-body" id="certModalBody"></div>
+    <div class="cert-modal-foot">
+      <a id="certModalDownload" href="#" download hidden>下载原件</a>
+      <span class="spacer"></span>
+      <button type="button" id="certModalClose2">关闭</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var data = window.CERTS_DATA;
+  // 未保存过（模板模式）：使用内置占位示例，卡片同样可点击预览（不含任何个人数据）。
+  var isTemplate = !data || typeof data !== 'object';
+  var sampleItems = [
+    { id:'sample-image', title:'示例证书（图片版）', type:'示例类型', issuer:'示例颁证机构', date:'2023.06', desc:'默认示例证书（图片版），可在后台编辑、替换、隐藏或删除。', preview:'/assets/certs/sample-certificate.png', kind:'image' },
+    { id:'sample-pdf', title:'示例证书（PDF版）', type:'示例类型', issuer:'示例颁证机构', date:'2023.06', desc:'默认示例证书（PDF 版），可在后台编辑、替换、隐藏或删除。', preview:'/assets/certs/sample-certificate.svg', kind:'pdf' }
+  ];
+  var items = isTemplate ? sampleItems : (Array.isArray(data.items) ? data.items : []);
+  var cfg = window.SITE_CONFIG || {};
+  var wmCfg = (data && data.watermark && typeof data.watermark === 'object') ? data.watermark : {};
+  wmCfg.enabled = wmCfg.enabled !== false;
+  wmCfg.text = wmCfg.enabled ? (wmCfg.text || '仅供预览，他用无效') : '';
+  wmCfg.opacity = (typeof wmCfg.opacity === 'number' && wmCfg.opacity > 0) ? wmCfg.opacity : 22;
+  wmCfg.size = (typeof wmCfg.size === 'number' && wmCfg.size > 0) ? wmCfg.size : 14;
+  wmCfg.angle = (typeof wmCfg.angle === 'number') ? wmCfg.angle : -25;
+  wmCfg.gap = (typeof wmCfg.gap === 'number' && wmCfg.gap > 0) ? wmCfg.gap : 160;
+  wmCfg.showStripes = wmCfg.showStripes !== false;
+  var wmEnabled = wmCfg.enabled;
+  var wmText = wmCfg.text;
+  var note = document.getElementById('certNote');
+  var sub = document.getElementById('certSub');
+  var badge = document.getElementById('certBadge');
+  var grid = document.getElementById('certGrid');
+  var empty = document.getElementById('certEmpty');
+  var filterBar = document.getElementById('certFilter');
+  var dlBar = document.getElementById('certDlBar');
+  var activeType = '';
+
+  if(!isTemplate){
+    if(note) note.hidden = true;
+    if(sub) sub.textContent = 'CERTIFICATES';
+    if(badge) badge.textContent = '共 ' + items.length + ' 项';
+  }
+
+  function esc(s){
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){
+      return ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' })[c];
+    });
+  }
+  function wmTileStyle(){
+    if(!wmEnabled || !wmText) return '';
+    var gap = Math.max(60, Math.min(400, wmCfg.gap));
+    var size = Math.max(8, Math.min(48, wmCfg.size));
+    var angle = Math.max(-60, Math.min(60, wmCfg.angle));
+    var op = Math.max(0.05, Math.min(0.8, wmCfg.opacity / 100));
+    var t = String(wmText).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="' + gap + '" height="' + gap + '">' +
+      '<g transform="translate(' + (gap / 2) + ',' + (gap / 2) + ') rotate(' + angle + ')">' +
+      '<text x="0" y="0" text-anchor="middle" dominant-baseline="middle" font-family="system-ui,-apple-system,\'Segoe UI\',\'Microsoft YaHei\',sans-serif" font-size="' + size + '" font-weight="600" fill="#1c5fa8" fill-opacity="' + op.toFixed(2) + '">' + t + '</text></g></svg>';
+    return "background-image:url('data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg).replace(/'/g, '%27') + "');";
+  }
+  function wmHTML(){
+    // 水印已由服务端烧录进预览图（certs-preview/*.jpg），页面不再叠加查看层水印。
+    return '';
+  }
+  function canDownload(){ return !!(dlState && dlState.downloadEnabled && dlState.authorized); }
+  function downloadLinkHTML(it){
+    if(isTemplate || !canDownload() || !it.download) return '';
+    return '<a href="' + esc(it.download) + '" download>下载原件</a>';
+  }
+  function cardHTML(it, idx){
+    var meta = [];
+    if(it.issuer) meta.push('<span>' + esc(it.issuer) + '</span>');
+    if(it.date) meta.push('<small>' + esc(it.date) + '</small>');
+    var desc = it.desc ? '<p class="desc">' + esc(it.desc) + '</p>' : '';
+    var tag = it.type ? '<span class="type-tag">' + esc(it.type) + '</span>' : '';
+    var media = it.preview
+      ? '<button type="button" class="thumb" data-cert-open="' + idx + '" title="查看预览"><img src="' + esc(it.preview) + '" loading="lazy" alt="' + esc(it.title || '') + '">' + tag + wmHTML() + '</button>'
+      : '<div class="thumb" data-cert-open="' + idx + '"><div class="cert-fallback"><div class="seal">' + (it.kind === 'pdf' ? 'PDF' : '证书') + '</div></div>' + tag + wmHTML() + '</div>';
+    return '<article class="cert">' + media +
+      '<div class="info"><b>' + esc(it.title || '') + '</b>' + meta.join('') + desc +
+      '<div class="cert-actions"><button type="button" data-cert-open="' + idx + '">查看预览</button>' + downloadLinkHTML(it) + '</div>' +
+      '</div></article>';
+  }
+
+  // 下载状态（/api/download/status）
+  var dlState = null;
+  function fetchDlStatus(){
+    return fetch('/api/download/status', { credentials:'same-origin' })
+      .then(function(r){ return r.json(); })
+      .then(function(d){ dlState = d || {}; return dlState; })
+      .catch(function(){ dlState = { downloadEnabled:false, authorized:false }; return dlState; });
+  }
+  function renderDlBar(){
+    if(!dlBar) return;
+    dlBar.hidden = false;
+    var st = dlState || {};
+    dlBar.className = 'dlbar';
+    if(!st.downloadEnabled){
+      dlBar.classList.add('off');
+      var contact = '';
+      if(st.contactEmail) contact += ' 邮箱 <a href="mailto:' + esc(st.contactEmail) + '">' + esc(st.contactEmail) + '</a>';
+      if(st.contactPhone) contact += ' 电话 <a href="tel:' + esc(st.contactPhone) + '">' + esc(st.contactPhone) + '</a>';
+      dlBar.innerHTML = '<span>下载已关闭，访客只能查看带水印预览。' + (contact ? '如需下载证书原件请联系管理人：' + contact : '') + '</span>';
+      return;
+    }
+    if(st.authorized){
+      dlBar.classList.add('ok');
+      dlBar.innerHTML = '<span>已通过下载口令验证，可下载证书原件。</span>';
+      return;
+    }
+    dlBar.innerHTML = '<span>下载证书原件需要下载口令：</span>' +
+      '<input id="certPw" type="password" maxlength="64" autocomplete="off" placeholder="请输入下载口令">' +
+      '<button type="button" id="certPwBtn">验证口令</button>' +
+      '<span class="msg" id="certPwMsg"></span>';
+    var input = document.getElementById('certPw');
+    var btn = document.getElementById('certPwBtn');
+    var msg = document.getElementById('certPwMsg');
+    function submit(){
+      var pw = (input.value || '').trim();
+      if(!pw){ msg.textContent = '请输入下载口令'; return; }
+      btn.disabled = true; msg.textContent = '验证中…'; msg.style.color = 'var(--muted)';
+      fetch('/api/download/verify', {
+        method:'POST', credentials:'same-origin',
+        headers:{ 'Content-Type':'application/json' },
+        body: JSON.stringify({ password: pw })
+      }).then(function(r){ return r.json().then(function(d){ return { status:r.status, data:d || {} }; }); })
+      .then(function(res){
+        btn.disabled = false;
+        if(res.data && res.data.ok){
+          return fetchDlStatus().then(function(){ renderDlBar(); renderGrid(); msg.style.color = ''; });
+        }
+        msg.style.color = '#b42318';
+        var text = (res.data && res.data.error) || '口令不正确';
+        if(res.data && (res.data.contactEmail || res.data.contactPhone)){
+          text += (res.data.contactEmail ? ' · 邮箱 ' + res.data.contactEmail : '') + (res.data.contactPhone ? ' · 电话 ' + res.data.contactPhone : '');
+        }
+        msg.textContent = text;
+        input.select();
+      }).catch(function(){ btn.disabled = false; msg.style.color = '#b42318'; msg.textContent = '网络异常，请重试'; });
+    }
+    btn.addEventListener('click', submit);
+    input.addEventListener('keydown', function(e){ if(e.key === 'Enter'){ e.preventDefault(); submit(); } });
+  }
+
+  // 预览弹窗
+  var modal = document.getElementById('certModal');
+  var mBody = document.getElementById('certModalBody');
+  var mTitle = document.getElementById('certModalTitle');
+  var mMeta = document.getElementById('certModalMeta');
+  var mDl = document.getElementById('certModalDownload');
+  var lastFocus = null;
+  function openModal(it){
+    if(!it) return;
+    lastFocus = document.activeElement;
+    mTitle.textContent = it.title || '';
+    mMeta.textContent = [it.type, it.issuer, it.date].filter(Boolean).join(' · ');
+    if(it.preview){
+      mBody.innerHTML = '<div class="cert-view"><img src="' + esc(it.preview) + '" alt="' + esc(it.title || '') + '">' + wmHTML() + '</div>';
+    } else {
+      mBody.innerHTML = '<div class="cert-view"><div class="wm-text" style="position:static;padding:40px">暂无预览</div></div>';
+    }
+    if(canDownload() && it.download){ mDl.href = it.download; mDl.hidden = false; } else { mDl.hidden = true; mDl.removeAttribute('href'); }
+    modal.hidden = false;
+    document.body.style.overflow = 'hidden';
+    document.getElementById('certModalClose').focus();
+  }
+  function closeModal(){
+    if(modal.hidden) return;
+    mBody.innerHTML = '';
+    modal.hidden = true;
+    document.body.style.overflow = '';
+    if(lastFocus && lastFocus.focus) lastFocus.focus();
+  }
+  modal.addEventListener('click', function(e){ if(e.target && e.target.id === 'certBackdrop') closeModal(); });
+  document.getElementById('certModalClose').addEventListener('click', closeModal);
+  document.getElementById('certModalClose2').addEventListener('click', closeModal);
+  document.addEventListener('keydown', function(e){ if(e.key === 'Escape' || e.keyCode === 27){ closeModal(); } });
+
+  grid.addEventListener('click', function(e){
+    var el = e.target && e.target.closest ? e.target.closest('[data-cert-open]') : null;
+    if(!el) return;
+    var idx = parseInt(el.getAttribute('data-cert-open'), 10);
+    if(!isNaN(idx)) openModal(items[idx]);
+  });
+
+  function certTypes(){
+    var seen = {}, out = [];
+    items.forEach(function(it){
+      var t = (it.type || '').trim();
+      if(t && !seen[t]){ seen[t] = true; out.push(t); }
+    });
+    return out;
+  }
+  function filteredItems(){
+    if(!activeType) return items;
+    return items.filter(function(it){ return (it.type || '') === activeType; });
+  }
+  function renderFilter(){
+    if(!filterBar) return;
+    var types = certTypes();
+    if(!types.length){ filterBar.hidden = true; filterBar.innerHTML = ''; return; }
+    if(activeType && types.indexOf(activeType) < 0) activeType = '';
+    function countOf(t){ return items.filter(function(it){ return (it.type || '') === t; }).length; }
+    var html = '<button type="button" data-filter="" class="' + (activeType === '' ? 'active' : '') + '">全部<span class="cnt">' + items.length + '</span></button>';
+    types.forEach(function(t){
+      html += '<button type="button" data-filter="' + esc(t) + '" class="' + (activeType === t ? 'active' : '') + '">' + esc(t) + '<span class="cnt">' + countOf(t) + '</span></button>';
+    });
+    filterBar.innerHTML = html;
+    filterBar.hidden = false;
+  }
+  function renderGrid(){
+    var list = filteredItems();
+    grid.innerHTML = list.map(function(it){ return cardHTML(it, items.indexOf(it)); }).join('');
+    grid.hidden = list.length === 0;
+    empty.hidden = list.length !== 0;
+    renderFilter();
+  }
+  if(filterBar){
+    filterBar.addEventListener('click', function(e){
+      var btn = e.target && e.target.closest ? e.target.closest('[data-filter]') : null;
+      if(!btn) return;
+      activeType = btn.getAttribute('data-filter') || '';
+      renderGrid();
+    });
+  }
+
+  renderGrid();
+  if(!isTemplate){
+    fetchDlStatus().then(function(){
+      renderDlBar();
+      renderGrid();
+    });
+  }
+})();
+</script>
+</body>
+</html>

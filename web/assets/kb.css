@@ -1,0 +1,79 @@
+/* Shared knowledge-base components: file tree, Markdown article, file preview.
+   Used by both the public reader (kb.html) and the admin module (index.html). */
+
+/* ---- file tree ---- */
+.kb-tree{ overflow:auto; }
+.kb-folder{ margin-bottom:2px; }
+.kb-folder-head{
+  display:flex; align-items:center; gap:6px; width:100%; border:0; background:transparent;
+  cursor:pointer; font-family:inherit; font-size:12.5px; font-weight:600; color:#2d4863;
+  padding:6px 7px; border-radius:8px; text-align:left;
+}
+.kb-folder-head:hover{ background:#f2f7fd; }
+.kb-chev{ width:12px; flex:none; color:#7d95ab; transition:transform .15s; font-size:10px; }
+.kb-folder.open .kb-chev{ transform:rotate(90deg); }
+.kb-folder-ic{ flex:none; width:16px; height:16px; color:#3d6fa3; display:inline-flex; }
+.kb-folder-ic svg{ width:16px; height:16px; }
+.kb-folder-name{ flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.kb-folder-count{ flex:none; font-size:10.5px; color:#8ea2b6; font-weight:500; }
+.kb-folder-docs{ margin:1px 0 4px 17px; padding-left:7px; border-left:1px solid #e7eef6; display:flex; flex-direction:column; gap:1px; }
+.kb-folder-docs[hidden]{ display:none; }
+.kb-docitem{
+  display:flex; align-items:center; gap:7px; width:100%; border:0; background:transparent;
+  cursor:pointer; font-family:inherit; padding:6px 7px; border-radius:8px; text-align:left; color:#314a63;
+}
+.kb-docitem:hover{ background:#f2f7fd; }
+.kb-docitem.active{ background:var(--blue-soft, #eaf1f9); color:#123456; }
+.kb-docitem .t{ flex:1; min-width:0; font-size:12.5px; line-height:1.45; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.kb-docitem .pin{ flex:none; font-size:9.5px; color:#b07616; background:#fff3da; border-radius:4px; padding:1px 4px; }
+.kb-docitem.hidden-doc .t{ color:#96a6b6; }
+.kb-docitem .eyeoff{ flex:none; font-size:9.5px; color:#7c8fa3; background:#eef2f6; border-radius:4px; padding:1px 4px; }
+.kb-fileic{
+  flex:none; width:26px; height:18px; border-radius:4px; font-size:8.5px; font-weight:700;
+  display:inline-flex; align-items:center; justify-content:center; letter-spacing:.02em;
+  background:#eef5fc; color:#2c5d8e; border:1px solid #d5e6f6; font-family:ui-monospace,Consolas,monospace;
+}
+.kb-fileic.pdf{ background:#fdeeee; color:#b42318; border-color:#f7cccc; }
+.kb-fileic.doc{ background:#eaf2ff; color:#1d4ed8; border-color:#cddffc; }
+.kb-fileic.sheet{ background:#eaf8f0; color:#067647; border-color:#c3e8d3; }
+.kb-fileic.ppt{ background:#fff3e8; color:#b54708; border-color:#f8d8bd; }
+.kb-fileic.img{ background:#f3edff; color:#5a3fb5; border-color:#ded2f7; }
+.kb-fileic.txt{ background:#f1f4f8; color:#526372; border-color:#dbe3ec; }
+.kb-empty-list{ padding:18px 8px; font-size:12.5px; color:var(--muted, #66788c); text-align:center; }
+
+/* ---- Markdown article ---- */
+.kb-article{ font-size:14.5px; line-height:1.9; color:#2a3f55; word-wrap:break-word; }
+.kb-article > :first-child{ margin-top:0; }
+.kb-article h1{ font-size:21px; margin:26px 0 12px; color:#102b45; }
+.kb-article h2{ font-size:19px; margin:24px 0 10px; padding-bottom:6px; border-bottom:1px solid #eaf0f6; color:#123456; }
+.kb-article h3{ font-size:15.5px; margin:20px 0 8px; color:#17395b; }
+.kb-article h4{ font-size:14px; margin:16px 0 6px; }
+.kb-article p{ margin:10px 0; }
+.kb-article a{ color:#1c5fa8; }
+.kb-article ul,.kb-article ol{ padding-left:22px; margin:10px 0; }
+.kb-article li{ margin:4px 0; }
+.kb-article li input[type="checkbox"]{ margin-right:5px; }
+.kb-article blockquote{ margin:14px 0; padding:8px 14px; border-left:3px solid #9cc0e6; background:#f6faff; color:#41586e; border-radius:0 8px 8px 0; }
+.kb-article code{ font-family:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",Menlo,monospace; font-size:12.5px; background:#f1f5f9; border:1px solid #e3ebf2; border-radius:5px; padding:1px 5px; }
+.kb-article pre{ background:#0f2236; color:#e7f0fa; padding:14px 16px; border-radius:10px; overflow:auto; font-size:12.5px; line-height:1.65; }
+.kb-article pre code{ background:transparent; border:0; padding:0; color:inherit; font-size:inherit; }
+.kb-article table{ border-collapse:collapse; width:100%; margin:14px 0; font-size:13px; display:block; overflow-x:auto; }
+.kb-article th,.kb-article td{ border:1px solid #dfe8f1; padding:7px 10px; text-align:left; }
+.kb-article th{ background:#f4f8fc; color:#1d3a56; font-weight:600; }
+.kb-article img{ max-width:100%; height:auto; border-radius:8px; }
+.kb-article hr{ border:0; border-top:1px solid var(--line, #d8e2ee); margin:22px 0; }
+
+/* ---- file previews (PDF.js / ooxml / images / text) ---- */
+.kb-fileview{ min-height:220px; }
+.kb-file-loading{ padding:40px 10px; text-align:center; color:var(--muted, #66788c); font-size:13px; }
+.kb-file-img{ display:block; max-width:100%; height:auto; margin:4px auto; border-radius:10px; border:1px solid var(--line, #d8e2ee); }
+.kb-file-text{ margin:0; background:#f8fbff; border:1px solid #e4edf6; border-radius:10px; padding:14px 16px; font-family:ui-monospace,Consolas,"Liberation Mono",monospace; font-size:12.5px; line-height:1.75; color:#1f354a; white-space:pre-wrap; word-break:break-word; overflow:auto; max-height:72vh; }
+.kb-pdf-host{ display:flex; flex-direction:column; gap:14px; align-items:center; }
+.kb-pdf-host canvas{ display:block; max-width:100%; height:auto; border:1px solid #dbe5ef; border-radius:6px; box-shadow:0 1px 3px rgba(18,50,83,.08); background:#fff; }
+.kb-office-view{ width:100%; height:74vh; display:flex; flex-direction:column; background:#eef1f4; border-radius:10px; overflow:hidden; }
+.kb-office-stage{ position:relative; flex:1; min-height:0; overflow:hidden; }
+.kb-office-stage > .kb-office-tip{ padding:12px; }
+.kb-office-tip{ font-size:12.5px; color:var(--muted, #66788c); padding:6px 2px; }
+.kb-download-box{ padding:36px 20px; text-align:center; color:#4d6277; font-size:13.5px; line-height:1.9; border:1px dashed var(--line, #d8e2ee); border-radius:12px; background:#fbfdff; }
+.kb-download-box a{ display:inline-block; margin-top:8px; padding:8px 18px; border-radius:9px; background:#18457a; color:#fff; text-decoration:none; font-size:13px; font-weight:600; }
+.kb-download-box a:hover{ background:#163c69; }

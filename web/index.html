@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="version" content="0.10.0">
+<title>张三 · 个人主页</title>
+<link rel="stylesheet" href="/assets/site.css">
+<style>
+  .tpl-note{
+    margin: 0 0 18px; padding: 10px 14px; border-radius: 10px;
+    background: #fff8e6; border: 1px solid #f5dca0; color: #7a5a14;
+    font-size: 12.5px; line-height: 1.7;
+  }
+  .sheet{
+    background:#fff; border:1px solid var(--line); border-radius:16px; overflow:hidden;
+    box-shadow:0 14px 40px -24px rgba(9,24,42,.45);
+  }
+  .hero{
+    background:linear-gradient(120deg,#0c2238 0%,#123253 58%,#1a4a7d 100%);
+    color:#fff; padding:18px 24px 14px; display:flex; gap:16px; align-items:center; flex-wrap:wrap;
+  }
+  .hero .avatar{
+    width:56px; height:56px; border-radius:14px; flex:none;
+    background:rgba(255,255,255,.14); display:flex; align-items:center; justify-content:center;
+    font-size:25px; font-weight:700;
+  }
+  .hero h1{ margin:0; font-size:23px; letter-spacing:.08em; }
+  .hero .latin{ font-size:11px; letter-spacing:.28em; color:rgba(200,222,247,.75); margin-top:4px; }
+  .hero .intent{ margin-top:7px; font-size:13px; color:#eaf3ff; }
+  .hero .intent span{
+    display:inline-block; font-size:11px; letter-spacing:.12em; padding:2px 8px; margin-right:8px;
+    border:1px solid rgba(255,255,255,.35); border-radius:999px; color:rgba(230,242,255,.9);
+  }
+  .contacts{ display:flex; flex-wrap:wrap; gap:4px 14px; margin-top:7px; font-size:12.5px; color:#dbe9f8; }
+  .stats{
+    display:grid; grid-template-columns:repeat(auto-fit,minmax(120px,1fr));
+    background:#fff; border-bottom:1px solid var(--line);
+  }
+  .stats div{ padding:9px 14px; border-right:1px solid var(--line); }
+  .stats div:last-child{ border-right:0; }
+  .stats b{ display:block; font-size:17px; color:var(--navy); letter-spacing:.02em; }
+  .stats span{ font-size:11.5px; color:var(--muted); letter-spacing:.06em; }
+  .body{ padding:14px 24px 16px; }
+  .sec{ margin-bottom:11px; }
+  .sec:last-child{ margin-bottom:0; }
+  .sec h2{
+    margin:0 0 7px; font-size:12.5px; letter-spacing:.16em; color:var(--navy);
+    display:flex; align-items:center; gap:8px;
+  }
+  .sec h2::before{ content:""; width:4px; height:14px; border-radius:2px; background:var(--navy); }
+  .sec p{ margin:0 0 6px; font-size:12.8px; line-height:1.65; color:#33465a; }
+  .sec ul{ margin:0; padding-left:17px; font-size:12.8px; line-height:1.65; color:#33465a; }
+  .sec ul li{ margin-bottom:2px; }
+  .job{ margin-bottom:9px; }
+  .job:last-child{ margin-bottom:0; }
+  .job-head{ display:flex; justify-content:space-between; gap:10px; flex-wrap:wrap; align-items:baseline; }
+  .job-head b{ font-size:13.5px; color:var(--ink); }
+  .job-head span{ font-size:12px; color:var(--muted); }
+  .job .role{ font-size:12px; color:#3d566e; margin:1px 0 4px; }
+  .job ul{ margin:0; padding-left:17px; font-size:12.8px; line-height:1.65; color:#33465a; }
+  @media (max-width:640px){
+    .hero{ padding:22px 18px; }
+    .body{ padding:18px 16px 24px; }
+  }
+  @media print{
+    body{ background:#fff !important; padding:0 !important; }
+    .tpl-note{ display:none !important; }
+    .sheet{ box-shadow:none; border:0; border-radius:0; }
+    main.pg{ max-width:none !important; padding:10mm 12mm !important; }
+    .body{ padding:10px 22px 12px; }
+    .sec{ margin-bottom:9px; }
+  }
+</style>
+</head>
+<body>
+<main class="pg">
+  <div class="tpl-note">
+    还没有设为展示的简历 — 上面是内置占位模板，不含真实个人信息。登录后台「模块管理 → 简历」上传简历或从模板新建并点「设为展示」即可替换本页；站点身份在「通用设置 → 站点信息」修改。
+  </div>
+  <article class="sheet">
+    <header class="hero">
+      <div class="avatar" aria-hidden="true">张</div>
+      <div>
+        <h1>张三</h1>
+        <div class="latin">ZHANG SAN</div>
+        <div class="intent"><span>求职意向</span>示例岗位 · 可在此填写你的目标职位</div>
+        <div class="contacts">
+          <span>example@example.com</span>
+          <span>138-0000-0000</span>
+          <span>示例城市</span>
+          <span>example.com</span>
+        </div>
+      </div>
+    </header>
+    <div class="stats">
+      <div><b>5 年</b><span>相关经验（示例）</span></div>
+      <div><b>10+</b><span>经手项目（示例）</span></div>
+      <div><b>3 项</b><span>专业证书（示例）</span></div>
+      <div><b>2 次</b><span>年度优秀（示例）</span></div>
+    </div>
+    <div class="body">
+      <section class="sec">
+        <h2>个人概述</h2>
+        <p>这里是个人概述模板：用两三句话说明你的方向、年限与擅长的事情。例如“示例行业从业 X 年，熟悉 A、B、C，擅长把复杂任务拆成计划并按节点推进”。可再补一句你的协作风格或成果特点。</p>
+      </section>
+      <section class="sec">
+        <h2>核心优势</h2>
+        <ul>
+          <li><b>多项目并行：</b>能同时推进多个项目，统一排布计划、里程碑与资源优先级（示例条目）。</li>
+          <li><b>交付与验收：</b>把控验收、资产盘点与回款结算，项目指标排名靠前（示例条目）。</li>
+          <li><b>流程与文档：</b>沉淀流程、模板与检查清单，提升团队协作与复用效率（示例条目）。</li>
+        </ul>
+      </section>
+      <section class="sec">
+        <h2>工作经历</h2>
+        <div class="job">
+          <div class="job-head"><b>示例科技有限公司</b><span>2021.01 — 至今</span></div>
+          <div class="role">示例岗位 · 示例部门</div>
+          <ul>
+            <li>负责示例业务线交付，按里程碑推进并完成验收（示例条目）。</li>
+            <li>协调多方资源与外包团队，建立台账与例行动作（示例条目）。</li>
+            <li>制定项目计划与考核办法，跟进关键节点与风险（示例条目）。</li>
+            <li>沉淀流程文档与模板，推动跨部门协作机制落地（示例条目）。</li>
+          </ul>
+        </div>
+        <div class="job">
+          <div class="job-head"><b>示例网络技术有限公司</b><span>2018.07 — 2020.12</span></div>
+          <div class="role">示例岗位</div>
+          <ul>
+            <li>参与示例系统建设与日常运维，保障服务稳定运行（示例条目）。</li>
+            <li>整理常见问题与操作手册，支持团队培训（示例条目）。</li>
+          </ul>
+        </div>
+      </section>
+      <section class="sec">
+        <h2>项目经历</h2>
+        <div class="job">
+          <div class="job-head"><b>示例项目一 · 平台建设</b><span>2023.01 — 2024.06</span></div>
+          <ul>
+            <li>负责计划制定、进度跟踪与验收交付，协调 3 个小组按周同步（示例条目）。</li>
+            <li>建立风险清单与周报机制，按期完成上线与复盘（示例条目）。</li>
+          </ul>
+        </div>
+        <div class="job">
+          <div class="job-head"><b>示例项目二 · 流程优化</b><span>2022.03 — 2023.05</span></div>
+          <ul>
+            <li>梳理现有流程，设计标准化模板与检查清单（示例条目）。</li>
+          </ul>
+        </div>
+      </section>
+      <section class="sec">
+        <h2>教育背景</h2>
+        <p>示例大学 · 示例专业 · 本科 · 2014.09 — 2018.06</p>
+      </section>
+      <section class="sec">
+        <h2>技能与证书</h2>
+        <ul>
+          <li><b>技能：</b>项目管理、需求分析、流程设计、数据分析（示例）。</li>
+          <li><b>证书：</b>示例证书 A（2023.06）、示例证书 B（2022.09）、示例证书 C（2021.11）。</li>
+        </ul>
+      </section>
+    </div>
+  </article>
+</main>
+</body>
+</html>

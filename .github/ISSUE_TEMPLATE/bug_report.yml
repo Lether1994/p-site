@@ -1,0 +1,36 @@
+name: Bug 报告
+description: 报告一个可复现的问题
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: 现象
+      description: 发生了什么？期望是什么？
+      placeholder: 打开 /admin/ 点击保存后页面白屏，期望提示保存成功。
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: 版本或 commit
+      placeholder: v0.2.0 / dev @ 4a8d95c
+  - type: textarea
+    id: steps
+    attributes:
+      label: 复现步骤
+      placeholder: |
+        1.
+        2.
+        3.
+  - type: textarea
+    id: env
+    attributes:
+      label: 环境
+      placeholder: 浏览器 / OS / 运行方式（go run 或 docker）
+  - type: textarea
+    id: logs
+    attributes:
+      label: 日志或截图
+      render: shell
+      description: 服务端日志、截图；注意不要贴密钥或个人信息

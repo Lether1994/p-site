@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="version" content="0.10.0">
+<title>留言板 · 张三</title>
+<link rel="stylesheet" href="/assets/site.css">
+<style>
+  .pg-head{ display:flex; align-items:flex-end; gap:12px; margin-bottom:16px; }
+  .pg-head h1{ margin:0; font-size:24px; }
+  .pg-head .sub{ color:var(--muted); font-size:11.5px; letter-spacing:.14em; margin-top:6px; }
+  .pg-head .badge{
+    margin-left:auto; font-size:11px; color:#18457a; background:var(--blue-soft);
+    border:1px solid #cfe0f3; border-radius:999px; padding:3px 10px; white-space:nowrap;
+  }
+  .gb-intro{
+    background:#fff; border:1px solid var(--line); border-radius:14px; padding:16px 20px;
+    box-shadow:0 1px 2px rgba(18,50,83,.04); margin-bottom:14px; font-size:14px; line-height:1.8; color:#2a3f55;
+  }
+  .gb-intro .who{ display:flex; align-items:center; gap:10px; margin-bottom:6px; }
+  .gb-intro .dot{ width:34px; height:34px; border-radius:50%; background:var(--blue-soft); color:#18457a; display:flex; align-items:center; justify-content:center; font-weight:700; font-size:14px; flex:none; }
+  .gb-intro b{ font-size:15px; color:#123456; }
+  .gb-intro p{ margin:4px 0 0; font-size:13px; color:#506478; }
+  .gb-closed{ background:#fff8e6; border:1px solid #f5dca0; color:#7a5a14; border-radius:12px; padding:12px 16px; font-size:13px; margin-bottom:14px; }
+  .gb-form-card{
+    background:#fff; border:1px solid var(--line); border-radius:14px; padding:18px 20px;
+    box-shadow:0 1px 2px rgba(18,50,83,.04); margin-bottom:16px;
+  }
+  .gb-form-card h2{ margin:0 0 12px; font-size:16px; color:#123456; }
+  .gb-row{ display:grid; grid-template-columns:1fr; gap:10px; margin-bottom:10px; }
+  .gb-field label{ display:block; font-size:12px; color:#4d6277; margin-bottom:4px; }
+  .gb-field input[type=text], .gb-field textarea{
+    width:100%; box-sizing:border-box; padding:9px 11px; border:1px solid var(--line);
+    border-radius:10px; font:inherit; font-size:13.5px; color:#1f354a; background:#fbfdff; outline:none;
+  }
+  .gb-field textarea{ min-height:104px; resize:vertical; line-height:1.7; }
+  .gb-nick-row{ display:flex; gap:8px; }
+  .gb-nick-row input{ flex:1; min-width:0; }
+  .gb-nick-btn{
+    flex:none; border:1px solid var(--line); background:#fff; color:#45627e; border-radius:10px;
+    padding:0 12px; font-family:inherit; font-size:12.5px; cursor:pointer; white-space:nowrap;
+  }
+  .gb-nick-btn:hover{ border-color:#b9d2ec; color:#16314f; background:#f7fbff; }
+  .gb-field input[type=text]:focus, .gb-field textarea:focus{ border-color:#9cc0e6; box-shadow:0 0 0 3px rgba(28,95,168,.1); }
+  .gb-form-foot{ display:flex; align-items:center; gap:12px; flex-wrap:wrap; margin-top:4px; }
+  .gb-captcha{ display:flex; align-items:center; gap:8px; font-size:13px; color:#33465a; }
+  .gb-captcha .q{ background:#f4f8fc; border:1px solid #dbe8f4; border-radius:8px; padding:6px 10px; font-weight:600; letter-spacing:.04em; color:#123456; }
+  .gb-captcha input{ width:64px; padding:7px 9px; border:1px solid var(--line); border-radius:8px; font:inherit; font-size:13.5px; text-align:center; background:#fbfdff; outline:none; }
+  .gb-captcha button{ border:1px solid var(--line); background:#fff; color:#45627e; border-radius:8px; padding:6px 9px; font-size:12px; cursor:pointer; font-family:inherit; }
+  .gb-captcha button:hover{ border-color:#b9d2ec; color:#16314f; }
+  .gb-submit{
+    border:0; background:#18457a; color:#fff; border-radius:10px; padding:9px 22px; font:inherit;
+    font-size:13.5px; font-weight:600; cursor:pointer; box-shadow:0 2px 5px rgba(18,50,83,.18);
+  }
+  .gb-submit:hover{ background:#163c69; }
+  .gb-submit:disabled{ opacity:.6; cursor:default; }
+  .gb-msg{ font-size:12.5px; }
+  .gb-msg.ok{ color:#1f7a4d; }
+  .gb-msg.err{ color:#c0392b; }
+  .gb-hp{ position:absolute; left:-9999px; top:-9999px; width:1px; height:1px; overflow:hidden; }
+  .gb-list{ display:grid; gap:12px; }
+  .gb-card{
+    background:#fff; border:1px solid var(--line); border-radius:14px; padding:15px 18px;
+    box-shadow:0 1px 2px rgba(18,50,83,.04);
+  }
+  .gb-card.pin{ border-color:#e9d3a6; box-shadow:0 1px 3px rgba(170,120,20,.08); }
+  .gb-head{ display:flex; align-items:center; gap:10px; margin-bottom:8px; flex-wrap:wrap; }
+  .gb-avatar{ width:32px; height:32px; border-radius:50%; background:var(--blue-soft); color:#18457a; display:flex; align-items:center; justify-content:center; font-weight:700; font-size:13px; flex:none; }
+  .gb-nick{ font-weight:700; font-size:13.5px; color:#16314f; }
+  .gb-pin{ font-size:10.5px; color:#a5650d; background:#fff3da; border:1px solid #f3ddb0; border-radius:5px; padding:1px 5px; }
+  .gb-time{ font-size:11.5px; color:var(--muted); margin-left:auto; white-space:nowrap; }
+  .gb-content{ font-size:14px; line-height:1.8; color:#2a3f55; white-space:pre-wrap; word-wrap:break-word; }
+  .gb-reply{ margin-top:10px; background:#f6faff; border:1px solid #e0edf9; border-radius:10px; padding:9px 12px; font-size:13px; line-height:1.75; color:#35516b; }
+  .gb-reply b{ color:#18457a; font-weight:600; margin-right:6px; }
+  .gb-empty{ background:#fff; border:1px dashed var(--line); border-radius:14px; padding:34px 20px; text-align:center; color:var(--muted); font-size:13px; }
+  @media (max-width: 700px){
+    .gb-form-card{ padding:14px 14px; }
+    .gb-card{ padding:13px 14px; }
+    .gb-time{ margin-left:0; width:100%; }
+  }
+</style>
+</head>
+<body>
+<nav class="side-nav" aria-label="站点导航"></nav>
+<main class="pg">
+  <div class="pg-head">
+    <div><h1>留言板</h1><div class="sub">GUESTBOOK</div></div>
+    <span class="badge" id="gbBadge">留言</span>
+  </div>
+
+  <div class="gb-intro" id="gbIntro">
+    <div class="who"><div class="dot">✎</div><div><b>来都来了，留句话吧</b><p id="gbIntroText">欢迎留言交流，留下想说的话～</p></div></div>
+  </div>
+
+  <div class="gb-closed" id="gbClosed" hidden>留言板暂时关闭了新留言，现有留言仍可查看。</div>
+
+  <form class="gb-form-card" id="gbForm" autocomplete="off">
+    <h2>写留言</h2>
+    <div class="gb-row">
+      <div class="gb-field">
+        <label for="gbNick">昵称（最多 20 字）</label>
+        <div class="gb-nick-row">
+          <input type="text" id="gbNick" maxlength="20" placeholder="怎么称呼你？">
+          <button type="button" class="gb-nick-btn" id="gbRandomNick" title="随机生成一个昵称">🎲 随机</button>
+        </div>
+      </div>
+    </div>
+    <div class="gb-row">
+      <div class="gb-field">
+        <label for="gbContent">留言内容（最多 500 字）</label>
+        <textarea id="gbContent" maxlength="500" placeholder="想说的话、建议或问候，都可以写在这里…"></textarea>
+      </div>
+    </div>
+    <div class="gb-hp" aria-hidden="true">
+      <label for="gbWebsite">网站（请勿填写）</label>
+      <input type="text" id="gbWebsite" tabindex="-1" autocomplete="off">
+    </div>
+    <div class="gb-form-foot">
+      <div class="gb-captcha">
+        <span>验证码</span>
+        <span class="q" id="gbQuestion">…</span>
+        <span>=</span>
+        <input type="number" id="gbAnswer" inputmode="numeric" min="0" max="18" placeholder="?">
+        <button type="button" id="gbRefresh">换一题</button>
+      </div>
+      <button type="submit" class="gb-submit" id="gbSend">发布留言</button>
+      <span class="gb-msg" id="gbMsg"></span>
+    </div>
+  </form>
+
+  <div class="gb-list" id="gbList"></div>
+</main>
+<script>
+(function(){
+  var settings = { enabled: false, intro: '欢迎留言交流，留下想说的话～' };
+  var items = [];
+  var challengeId = '';
+  var formLoadedAt = Date.now();
+  var $ = function(id){ return document.getElementById(id); };
+  function esc(s){
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){
+      return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
+    });
+  }
+  function fmtTime(s){
+    if(!s) return '';
+    return String(s).replace('T', ' ').slice(0, 16);
+  }
+  function setMsg(text, ok){
+    var el = $('gbMsg');
+    el.textContent = text || '';
+    el.className = 'gb-msg ' + (ok ? 'ok' : (text ? 'err' : ''));
+  }
+  function renderSettings(){
+    $('gbIntroText').textContent = settings.intro || '欢迎留言交流，留下想说的话～';
+    $('gbForm').hidden = !settings.enabled;
+    $('gbClosed').hidden = !!settings.enabled;
+  }
+  function renderList(){
+    var box = $('gbList');
+    $('gbBadge').textContent = items.length ? (items.length + ' 条留言') : '留言';
+    if(!items.length){
+      box.innerHTML = '<div class="gb-empty">还没有留言，来做第一个留言的人吧～</div>';
+      return;
+    }
+    var html = '';
+    items.forEach(function(it){
+      var initial = (it.nick || '·').trim().charAt(0) || '·';
+      html += '<article class="gb-card' + (it.pinned ? ' pin' : '') + '">'
+        + '<div class="gb-head">'
+        + '<div class="gb-avatar">' + esc(initial) + '</div>'
+        + '<span class="gb-nick">' + esc(it.nick) + '</span>'
+        + (it.pinned ? '<span class="gb-pin">置顶</span>' : '')
+        + '<span class="gb-time">' + esc(fmtTime(it.createdAt)) + '</span>'
+        + '</div>'
+        + '<div class="gb-content">' + esc(it.content) + '</div>'
+        + (it.reply ? '<div class="gb-reply"><b>回复</b>' + esc(it.reply) + '</div>' : '')
+        + '</article>';
+    });
+    box.innerHTML = html;
+  }
+  function loadList(){
+    return fetch('/api/guestbook', { credentials: 'same-origin' }).then(function(r){ return r.json(); }).then(function(res){
+      if(res && res.ok){
+        settings = res.settings || settings;
+        items = res.items || [];
+      }
+      renderSettings();
+      renderList();
+    }).catch(function(){ renderSettings(); renderList(); });
+  }
+  function loadChallenge(){
+    return fetch('/api/guestbook/challenge', { credentials: 'same-origin', cache: 'no-store' }).then(function(r){ return r.json(); }).then(function(res){
+      if(res && res.ok){
+        challengeId = res.id;
+        $('gbQuestion').textContent = res.a + ' + ' + res.b + ' = ?';
+        $('gbAnswer').value = '';
+        $('gbAnswer').max = String(res.a + res.b);
+      } else {
+        challengeId = '';
+        $('gbQuestion').textContent = '验证码暂不可用';
+      }
+    }).catch(function(){
+      challengeId = '';
+      $('gbQuestion').textContent = '验证码暂不可用';
+    });
+  }
+  var nickAdj = ['爱笑的', '路过的', '安静的', '好奇的', '认真的', '迷路的', '晒太阳的', '喝豆浆的', '看星星的', '慢半拍的', '会飞的', '爱下雨的'];
+  var nickNoun = ['海豚', '猫咪', '松鼠', '鲸鱼', '刺猬', '柯基', '企鹅', '水獭', '山雀', '小鹿', '狐狸', '仓鼠'];
+  function randomNick(){
+    var a = nickAdj[Math.floor(Math.random() * nickAdj.length)];
+    var n = nickNoun[Math.floor(Math.random() * nickNoun.length)];
+    return a + n;
+  }
+  $('gbRandomNick').addEventListener('click', function(){
+    $('gbNick').value = randomNick();
+    $('gbNick').focus();
+  });
+  $('gbRefresh').addEventListener('click', function(){ loadChallenge(); $('gbAnswer').focus(); });
+  $('gbForm').addEventListener('submit', function(e){
+    e.preventDefault();
+    if(!settings.enabled) return;
+    var nick = ($('gbNick').value || '').trim();
+    var content = ($('gbContent').value || '').trim();
+    var ans = parseInt($('gbAnswer').value, 10);
+    if(!nick){ setMsg('请填写昵称', false); $('gbNick').focus(); return; }
+    if(!content){ setMsg('请填写留言内容', false); $('gbContent').focus(); return; }
+    if(isNaN(ans)){ setMsg('请填写验证码答案', false); $('gbAnswer').focus(); return; }
+    if(Date.now() - formLoadedAt < 1600){ setMsg('提交太快了，请稍等一两秒再试', false); return; }
+    var btn = $('gbSend');
+    btn.disabled = true;
+    setMsg('正在提交…', true);
+    fetch('/api/guestbook', {
+      method: 'POST', credentials: 'same-origin',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        nick: nick, content: content, website: $('gbWebsite').value || '',
+        ts: formLoadedAt, captchaId: challengeId, captchaAnswer: ans
+      })
+    }).then(function(r){ return r.json().catch(function(){ return { ok:false, error:'提交失败，请重试' }; }).then(function(d){ return { status:r.status, data:d }; }); })
+      .then(function(res){
+        if(res.data && res.data.ok){
+          setMsg(res.data.message || '留言已提交', true);
+          $('gbContent').value = '';
+          formLoadedAt = Date.now();
+          loadList();
+          loadChallenge();
+        } else {
+          setMsg((res.data && res.data.error) || '提交失败，请重试', false);
+          loadChallenge();
+        }
+      }).catch(function(){
+        setMsg('网络异常，请稍后重试', false);
+        loadChallenge();
+      }).finally(function(){ btn.disabled = false; });
+  });
+  if(!$('gbNick').value) $('gbNick').value = randomNick();
+  loadList().then(function(){ loadChallenge(); });
+})();
+</script>
+</body>
+</html>

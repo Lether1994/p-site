@@ -1,0 +1,56 @@
+{
+  "owner": "张三",
+  "badge": "",
+  "avatar": "",
+  "title": "张三 · 个人主页",
+  "tagline": "个人主页",
+  "description": "一句话介绍这个站点（可选）",
+  "printTitle": "张三-简历",
+  "modules": [
+    {
+      "key": "home",
+      "label": "首页",
+      "href": "index.html",
+      "enabled": true
+    },
+    {
+      "key": "resume",
+      "label": "简历",
+      "href": "resume.html",
+      "enabled": true
+    },
+    {
+      "key": "portfolio",
+      "label": "作品集",
+      "href": "portfolio.html",
+      "enabled": true
+    },
+    {
+      "key": "certs",
+      "label": "证书",
+      "href": "certs.html",
+      "enabled": true
+    },
+    {
+      "key": "kb",
+      "label": "知识库",
+      "href": "kb.html",
+      "enabled": true
+    },
+    {
+      "key": "guestbook",
+      "label": "留言板",
+      "href": "guestbook.html",
+      "enabled": true
+    }
+  ],
+  "dock": [
+    {
+      "id": "github",
+      "label": "GitHub",
+      "href": "https://github.com/Lether1994",
+      "icon": "code",
+      "enabled": true
+    }
+  ]
+}
