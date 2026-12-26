@@ -3,6 +3,7 @@
 本项目变更记录遵循 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/) 格式，版本号遵循 [Semantic Versioning](https://semver.org/lang/zh-CN/)。
 
 ## [Unreleased]
+- CI：workflow 与模板统一 `.yaml` 后缀（`.github/workflows/docker.yaml`、`ci.yaml`、`.github/ISSUE_TEMPLATE/bug_report.yaml`）；`docker.yaml` 增加 `dev` 分支触发，推 `dev` 产出开发镜像 tag `:dev` 与 `:sha-xxxxxxx`（`latest` 仍只在 `main`/`v*` tag 更新）
 
 ## [0.11.0] - 2026-12-26
 - 后台入口：`/admin/`（index）改为**服务端鉴权**——未登录直接 302 到 `/admin/login.html`，需改初始密码时 302 `/admin/setup.html`，不再先渲染后台界面再由前端跳密码页（消除未登录可短暂看到/点后台的空窗）；`login.html`、`setup.html` 保持公开；补测试

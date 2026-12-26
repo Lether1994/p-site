@@ -46,7 +46,7 @@ docker compose -f compose.build.yaml up -d --build
 
 ### 镜像发布（GitHub Actions）
 
-- `.github/workflows/docker.yml`：推送 `v*` tag 时自动构建 `linux/amd64` + `linux/arm64` 并推送到 GHCR（tag：`vX.Y.Z`、`X.Y.Z`、`X.Y`、`latest`、`sha-xxxxxxx`）；也可在 Actions 页面手动 `workflow_dispatch`
+- `.github/workflows/docker.yaml`：推送 `v*` tag 时自动构建 `linux/amd64` + `linux/arm64` 并推送到 GHCR（tag：`vX.Y.Z`、`X.Y.Z`、`X.Y`、`latest`、`sha-xxxxxxx`）；推 `dev` 分支时构建开发镜像（tag：`dev`、`sha-xxxxxxx`，不更新 `latest`）；也可在 Actions 页面手动 `workflow_dispatch`
 - 首次发布或 fork 后，到 GitHub 仓库/账号的 Packages 设置确认容器包可见性为 Public
 
 ## 分支与发布
