@@ -72,13 +72,17 @@ func TestPublicPages(t *testing.T) {
 		{"/", "home"},
 		{"/portfolio.html", "portfolio"},
 		{"/unknown-route", "home"}, // SPA fallback
-		{"/admin/", "admin"},
 		{"/admin/login.html", "login"},
 	} {
 		rec := do(t, s, http.MethodGet, tc.path, "")
 		if rec.Code != http.StatusOK || !strings.Contains(rec.Body.String(), tc.want) {
 			t.Errorf("GET %s = %d %q, want 200 containing %q", tc.path, rec.Code, rec.Body.String(), tc.want)
 		}
+	}
+	// Admin console HTML is gated server-side: without a session /admin/ must
+	// redirect to the login page instead of serving index.html first.
+	if rec := do(t, s, http.MethodGet, "/admin/", ""); rec.Code != http.StatusFound || rec.Header().Get("Location") != "/admin/login.html" {
+		t.Errorf("unauth GET /admin/ = %d Location %q, want 302 /admin/login.html", rec.Code, rec.Header().Get("Location"))
 	}
 	if rec := do(t, s, http.MethodGet, "/admin", ""); rec.Code != http.StatusFound || rec.Header().Get("Location") != "/admin/" {
 		t.Errorf("GET /admin = %d Location %q, want 302 /admin/", rec.Code, rec.Header().Get("Location"))
@@ -201,7 +205,11 @@ func TestContentOverlay(t *testing.T) {
 	if rec := do(t, s, http.MethodGet, "/certs.html", ""); !strings.Contains(rec.Body.String(), "template certs") {
 		t.Errorf("template fallback broken: %q", rec.Body.String())
 	}
-	if rec := do(t, s, http.MethodGet, "/admin/", ""); !strings.Contains(rec.Body.String(), "template admin") {
+	login := do(t, s, http.MethodPost, "/api/admin/login", `{"password":"pw"}`)
+	if login.Code != http.StatusOK || len(login.Result().Cookies()) == 0 {
+		t.Fatalf("login = %d", login.Code)
+	}
+	if rec := do(t, s, http.MethodGet, "/admin/", "", login.Result().Cookies()[0]); !strings.Contains(rec.Body.String(), "template admin") {
 		t.Errorf("content must not override admin UI: %q", rec.Body.String())
 	}
 }

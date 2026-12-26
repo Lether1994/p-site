@@ -20,7 +20,7 @@ LABEL org.opencontainers.image.title="P-site" \
       org.opencontainers.image.authors="Lether1994" \
       org.opencontainers.image.source="https://github.com/Lether1994/p-site" \
       org.opencontainers.image.licenses="MIT" \
-      org.opencontainers.image.version="0.10.0"
+      org.opencontainers.image.version="0.11.0"
 RUN apk add --no-cache ca-certificates tzdata su-exec \
  && adduser -D -H -u 10001 site \
  && mkdir -p /data && chown site:site /data

@@ -287,7 +287,27 @@ func New(cfg Config) (*Server, error) {
 	mux.HandleFunc("GET /admin", func(w http.ResponseWriter, r *http.Request) {
 		http.Redirect(w, r, "/admin/", http.StatusFound)
 	})
-	mux.Handle("GET /admin/", http.StripPrefix("/admin/", s.fileHandler(s.adminFS, nil, true)))
+	adminStatic := http.StripPrefix("/admin/", s.fileHandler(s.adminFS, nil, true))
+	mux.Handle("GET /admin/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		name := strings.TrimPrefix(r.URL.Path, "/admin/")
+		// Login and password-setup shells are intentionally public; everything
+		// else under /admin/ is gated here so the console HTML is never sent
+		// before the session is verified (no flash of the admin UI).
+		if name == "login.html" || name == "setup.html" {
+			adminStatic.ServeHTTP(w, r)
+			return
+		}
+		w.Header().Set("Cache-Control", "no-store")
+		if c, err := r.Cookie(cookieName); err != nil || !s.sessions.Verify(c.Value) {
+			http.Redirect(w, r, "/admin/login.html", http.StatusFound)
+			return
+		}
+		if s.passwordChangeRequired() {
+			http.Redirect(w, r, "/admin/setup.html", http.StatusFound)
+			return
+		}
+		adminStatic.ServeHTTP(w, r)
+	}))
 	mux.Handle("GET /", s.fileHandler(cfg.WebFS, cfg.ContentFS, false))
 	s.mux = mux
 	return s, nil

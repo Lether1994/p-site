@@ -30,7 +30,7 @@ docker compose up -d
 docker compose logs site | grep "generated initial password"
 ```
 
-默认使用 GHCR 发布镜像 `ghcr.io/lether1994/p-site:latest`，端口映射 `8080:8080`；数据保存在 `./data`（容器内 `/data`）。容器入口启动时会自动把挂载的 `./data` 权限交给非 root 的 `site` 用户，无需手动 `chown`（Docker Compose 在 Linux 上自动创建的目录默认属于 root，也能正常写入）。长期运行建议把 `compose.yaml` 的镜像 tag 固定到版本（如 `:v0.10.0`）。若拉取返回 401，请到 GitHub 仓库的 Packages 设置把该容器包可见性改为 Public。
+默认使用 GHCR 发布镜像 `ghcr.io/lether1994/p-site:latest`，端口映射 `8080:8080`；数据保存在 `./data`（容器内 `/data`）。容器入口启动时会自动把挂载的 `./data` 权限交给非 root 的 `site` 用户，无需手动 `chown`（Docker Compose 在 Linux 上自动创建的目录默认属于 root，也能正常写入）。长期运行建议把 `compose.yaml` 的镜像 tag 固定到版本（如 `:v0.11.0`）。若拉取返回 401，请到 GitHub 仓库的 Packages 设置把该容器包可见性改为 Public。
 
 <details>
 <summary>本地从源码构建镜像</summary>

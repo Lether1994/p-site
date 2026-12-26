@@ -32,7 +32,7 @@ docker compose up -d
 
 - 根目录 `compose.yaml` 使用 GHCR 发布镜像 `ghcr.io/lether1994/p-site:latest`（不写 `build:`），挂载 `./data:/data`，默认端口 `8080:8080`（容器内 `SITE_ADDR=:8080`）；本地定制可放 gitignored 的 `compose.override.yaml`
 - 容器入口脚本以 root 启动时自动 `chown -R site:site` 处理挂载的数据目录，再降权到非 root 的 `site` 用户运行；Linux 上首次启动自动创建 `./data` 为 root 属主时无需手动改权限或加 `user:`
-- 生产建议把镜像 tag 固定到版本（如 `:v0.10.0`）；首次推送后若拉取 401，把 GitHub Packages 中该容器包可见性设为 Public
+- 生产建议把镜像 tag 固定到版本（如 `:v0.11.0`）；首次推送后若拉取 401，把 GitHub Packages 中该容器包可见性设为 Public
 
 ### 本地从源码构建
 
